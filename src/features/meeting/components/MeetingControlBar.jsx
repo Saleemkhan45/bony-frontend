@@ -1,433 +1,425 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChevronDown,
+  Captions,
+  CaptionsOff,
+  ClipboardList,
+  Copy,
   Download,
   FileText,
   Hand,
   LayoutGrid,
+  Link2,
   MessageSquare,
   Mic,
   MicOff,
   MonitorUp,
-  MoreHorizontal,
+  MoreVertical,
   PhoneOff,
   Radio,
+  ShieldCheck,
   Users,
   Video,
   VideoOff,
+  Activity,
+  History,
+  X,
 } from 'lucide-react';
 import InlineSpinner from './InlineSpinner';
 
-function ControlButton({
-  active = false,
-  compact = false,
-  compactLabel = '',
-  danger = false,
+const TONE_CLASSES = {
+  default: 'bg-[#3c4043] text-white hover:bg-[#4a4e51]',
+  off: 'bg-[#ea4335] text-white hover:bg-[#d33b2c]',
+  active: 'bg-[#c9c3ff] text-[#1b1464] hover:bg-[#b9b1ff]',
+  ghost: 'bg-transparent text-white hover:bg-white/10',
+};
+
+function RoundButton({
+  badge = 0,
   disabled = false,
   icon: Icon,
   isLoading = false,
   label,
-  loadingLabel = 'Working',
   onClick,
+  pressed,
+  tone = 'default',
+  className = '',
 }) {
-  const toneClassName = danger
-    ? 'border-[#ffd1da] bg-[#fff1f5] text-[#d94f73] hover:border-[#ffc4d1] hover:bg-[#ffe8ef]'
-    : active
-      ? compact
-        ? 'border-[#5b4df0] bg-[var(--meeting-accent)] text-white shadow-none hover:bg-[var(--meeting-accent-hover)]'
-        : 'border-transparent bg-[var(--meeting-accent)] text-white shadow-[0_18px_40px_-20px_rgba(102,88,245,0.65)] hover:bg-[var(--meeting-accent-hover)]'
-      : 'border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] text-[var(--meeting-text)] hover:border-[#d9dcf0] hover:bg-white';
-  const disabledClassName =
-    'cursor-not-allowed border-[var(--meeting-border)] bg-[var(--meeting-bg)] text-[var(--meeting-muted)] opacity-60';
-  const layoutClassName = compact
-    ? 'inline-flex h-11 min-w-[68px] shrink-0 items-center justify-center gap-1 rounded-[14px] border px-2.5 text-[11px] font-semibold tracking-tight'
-    : 'inline-flex min-w-[76px] flex-col items-center justify-center gap-1.5 rounded-[18px] border px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] sm:min-w-[84px] sm:gap-2 sm:rounded-[22px] sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]';
-  const iconClassName = compact ? 'h-4 w-4' : 'h-4.5 w-4.5';
-  const displayLabel = isLoading ? loadingLabel : compact ? (compactLabel || label) : label;
+  return (
+    <div className={`group relative ${className}`}>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled || isLoading}
+        aria-label={label}
+        aria-pressed={pressed}
+        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#202124] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
+      >
+        {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
+        {badge > 0 ? (
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#8b80ff] px-1 text-[10px] font-bold leading-[18px] text-white">
+            {badge > 99 ? '99+' : badge}
+          </span>
+        ) : null}
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#e8eaed] px-2 py-1 text-xs font-medium text-[#202124] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
 
+function MenuItem({ badge = 0, disabled = false, icon: Icon, isLoading = false, label, onClick, tone = 'default' }) {
   return (
     <button
       type="button"
+      role="menuitem"
       disabled={disabled || isLoading}
       onClick={onClick}
-      className={`${layoutClassName} transition duration-200 active:translate-y-0 ${
-        disabled || isLoading
-          ? disabledClassName
-          : `hover:-translate-y-0.5 ${toneClassName}`
+      className={`flex min-h-[48px] w-full items-center gap-4 px-5 text-left text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:min-h-[44px] md:text-sm ${
+        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#202124] hover:bg-[#f1f3f4]'
       }`}
     >
-      {isLoading ? <InlineSpinner size="xs" /> : <Icon className={iconClassName} />}
-      <span>{displayLabel}</span>
+      {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-[#5f6368]" />}
+      <span className="flex-1">{label}</span>
+      {badge > 0 ? (
+        <span className="rounded-full bg-[#6658f5] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
+      ) : null}
     </button>
   );
 }
 
-function MoreActionButton({ badgeCount = 0, disabled = false, icon: Icon, isLoading = false, label, onClick }) {
-  const hasBadge = badgeCount > 0;
-  return (
-    <button
-      type="button"
-      disabled={disabled || isLoading}
-      onClick={onClick}
-      className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6658F5]/20 ${
-        disabled || isLoading
-          ? 'cursor-not-allowed text-[#8e98b3] opacity-75'
-          : 'cursor-pointer text-[#142459] hover:bg-[#F5F4FA]'
-      }`}
-    >
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E8F2] bg-[#F7F8FC] text-[#6658F5]">
-        {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-4 w-4" />}
-      </span>
-      <span className="flex-1">{isLoading ? 'Working...' : label}</span>
-      <span
-        className={`inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#fff1f5] px-1.5 py-0.5 text-[10px] font-bold text-[var(--meeting-danger)] transition-opacity ${hasBadge ? 'opacity-100' : 'opacity-0'}`}
-        aria-hidden={!hasBadge}
-      >
-        {hasBadge ? badgeCount : '0'}
-      </span>
-    </button>
-  );
+function MenuDivider() {
+  return <div className="my-1 h-px bg-[#e8eaed]" />;
+}
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(new Date()), 15000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 function MeetingControlBar({
   activeRoomRecording = false,
+  activeSidebarTab = 'chat',
   captionsEnabled = false,
   captionsRuntimeStatus = 'idle',
   hasRecordingReady = false,
   hasUploadedRecording = false,
   isCameraEnabled,
   isHandRaised,
-  isModerator = false,
   isMicEnabled,
+  isModerator = false,
   isRecording,
-  isScreenShareTransitioning = false,
   isScreenShareSupported = true,
+  isScreenShareTransitioning = false,
   isScreenSharing = false,
+  isSidebarOpen = false,
   layoutMode = 'grid',
-  onLeaveMeeting,
+  onCameraOffAllParticipants,
+  onCopyInvite,
   onCycleLayout,
-  onOpenSidebar,
-  onToggleCamera,
-  onToggleCaptions,
   onDownloadRecording,
   onDownloadUploadedRecording,
+  onLeaveMeeting,
+  onMuteAllParticipants,
+  onOpenRecap,
+  onTogglePanel,
+  onToggleCamera,
+  onToggleCaptions,
   onToggleMicrophone,
   onToggleRaiseHand,
   onToggleRecording,
-  onToggleScreenShare,
   onToggleRoomRecording,
-  unreadChatCount,
+  onToggleScreenShare,
+  participantCount = 0,
+  roomId = '',
+  unreadChatCount = 0,
+  waitingCount = 0,
 }) {
-  const [isDesktopMoreMenuOpen, setIsDesktopMoreMenuOpen] = useState(false);
-  const [isMobileMoreMenuOpen, setIsMobileMoreMenuOpen] = useState(false);
-  const desktopMoreMenuRef = useRef(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const clock = useClock();
+  const isPanelOpen = (tab) => isSidebarOpen && activeSidebarTab === tab;
 
   useEffect(() => {
-    if (!isDesktopMoreMenuOpen) {
+    if (!isMenuOpen) {
       return undefined;
     }
 
     function handlePointerDown(event) {
-      const isInsideDesktopMenu = desktopMoreMenuRef.current?.contains(event.target);
-
-      if (!isInsideDesktopMenu) {
-        setIsDesktopMoreMenuOpen(false);
+      if (!menuRef.current?.contains(event.target)) {
+        setIsMenuOpen(false);
       }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [isDesktopMoreMenuOpen]);
-
-  useEffect(() => {
-    if (!isDesktopMoreMenuOpen && !isMobileMoreMenuOpen) {
-      return undefined;
     }
 
     function handleEscape(event) {
       if (event.key === 'Escape') {
-        setIsDesktopMoreMenuOpen(false);
-        setIsMobileMoreMenuOpen(false);
+        setIsMenuOpen(false);
       }
     }
 
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleEscape);
 
     return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [isDesktopMoreMenuOpen, isMobileMoreMenuOpen]);
+  }, [isMenuOpen]);
 
-  function renderMoreActions(closeMenu) {
-    return (
-      <>
-        <MoreActionButton
-          icon={LayoutGrid}
-          label={layoutMode === 'speaker' ? 'Switch to Grid View' : 'Switch to Speaker View'}
-          onClick={() => {
-            onCycleLayout();
-            closeMenu();
-          }}
-        />
-        {isRecording ? (
-          <MoreActionButton
-            icon={Radio}
-            label="Stop Personal Recording"
-            onClick={() => {
-              onToggleRecording();
-              closeMenu();
-            }}
-          />
-        ) : (
-          <MoreActionButton
-            icon={Radio}
-            label="Start Personal Recording"
-            onClick={() => {
-              onToggleRecording();
-              closeMenu();
-            }}
-          />
-        )}
-        {hasRecordingReady && !isRecording ? (
-          <MoreActionButton
-            icon={Download}
-            label="Download Personal Recording"
-            onClick={() => {
-              onDownloadRecording?.();
-              closeMenu();
-            }}
-          />
-        ) : null}
-        {hasUploadedRecording ? (
-          <MoreActionButton
-            icon={Download}
-            label="Download Uploaded Recording"
-            onClick={() => {
-              onDownloadUploadedRecording?.();
-              closeMenu();
-            }}
-          />
-        ) : null}
-        {isModerator ? (
-          <MoreActionButton
-            icon={Radio}
-            label={activeRoomRecording ? 'Stop Room Recording' : 'Start Room Recording'}
-            onClick={() => {
-              onToggleRoomRecording();
-              closeMenu();
-            }}
-          />
-        ) : null}
-        <div className="my-2 h-px bg-[#EEF0F6]" />
-        <MoreActionButton
-          badgeCount={unreadChatCount}
-          icon={MessageSquare}
-          label="Open Chat"
-          onClick={() => {
-            onOpenSidebar('chat');
-            closeMenu();
-          }}
-        />
-        <MoreActionButton
-          icon={Users}
-          label="Open People"
-          onClick={() => {
-            onOpenSidebar('participants');
-            closeMenu();
-          }}
-        />
-        {onToggleCaptions ? (
-          <MoreActionButton
-            icon={MessageSquare}
-            isLoading={captionsRuntimeStatus === 'starting'}
-            label={captionsEnabled ? 'Hide Captions' : 'Show Captions'}
-            onClick={() => {
-              onToggleCaptions();
-              closeMenu();
-            }}
-          />
-        ) : null}
-        <MoreActionButton
-          icon={FileText}
-          label="Open Transcript"
-          onClick={() => {
-            onOpenSidebar('transcript');
-            closeMenu();
-          }}
-        />
-      </>
-    );
+  function runAndClose(action) {
+    return () => {
+      setIsMenuOpen(false);
+      action?.();
+    };
   }
 
+  const shareButton = (
+    <RoundButton
+      disabled={!isScreenShareSupported}
+      icon={MonitorUp}
+      isLoading={isScreenShareTransitioning}
+      label={isScreenSharing ? 'Stop presenting' : 'Present now'}
+      onClick={(event) => onToggleScreenShare?.(event)}
+      pressed={isScreenSharing}
+      tone={isScreenSharing ? 'active' : 'default'}
+    />
+  );
+
   return (
-    <div className="fixed inset-x-2 bottom-2 z-30 pb-[max(env(safe-area-inset-bottom),0px)] sm:inset-x-auto sm:bottom-4 sm:left-1/2 sm:w-[min(100%-1.5rem,1120px)] sm:-translate-x-1/2">
-      <div className="rounded-[20px] border border-[var(--meeting-border)] bg-white p-1.5 shadow-[0_10px_26px_-18px_rgba(20,36,89,0.22)] sm:rounded-[32px] sm:bg-white/94 sm:p-3 sm:shadow-[0_24px_60px_-24px_rgba(20,36,89,0.20)] sm:backdrop-blur-xl">
-        <div className="sm:hidden">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            <ControlButton
-              active={isMicEnabled}
-              compact
-              compactLabel={isMicEnabled ? 'Mute' : 'Unmute'}
-              label={isMicEnabled ? 'Mute' : 'Unmute'}
-              icon={isMicEnabled ? Mic : MicOff}
-              onClick={onToggleMicrophone}
-            />
-            <ControlButton
-              active={isCameraEnabled}
-              compact
-              compactLabel="Camera"
-              label={isCameraEnabled ? 'Camera On' : 'Camera Off'}
-              icon={isCameraEnabled ? Video : VideoOff}
-              onClick={onToggleCamera}
-            />
-            <ControlButton
-              active={isHandRaised}
-              compact
-              compactLabel={isHandRaised ? 'Lower' : 'Hand'}
-              label={isHandRaised ? 'Lower Hand' : 'Raise Hand'}
-              icon={Hand}
-              onClick={onToggleRaiseHand}
-            />
-            <ControlButton
-              compact
-              danger
-              compactLabel="Leave"
-              label="Leave"
-              icon={PhoneOff}
-              onClick={onLeaveMeeting}
-            />
-            <ControlButton
-              active={isScreenSharing}
-              compact
-              compactLabel="Share"
-              disabled={!isScreenShareSupported || isScreenShareTransitioning}
-              label={isScreenSharing ? 'Stop Share' : 'Share Screen'}
-              icon={MonitorUp}
-              isLoading={isScreenShareTransitioning}
-              loadingLabel={isScreenSharing ? 'Stopping' : 'Starting'}
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                onToggleScreenShare?.(event);
-              }}
-            />
-
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setIsMobileMoreMenuOpen((currentState) => !currentState);
-                }}
-                className="inline-flex h-11 min-w-[68px] items-center justify-center gap-1 rounded-[14px] border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-2.5 text-[11px] font-semibold tracking-tight text-[var(--meeting-text)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d9dcf0] hover:bg-white"
-                aria-expanded={isMobileMoreMenuOpen}
-                aria-haspopup="menu"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-                More
-                <span
-                  className={`inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#fff1f5] px-1 py-0.5 text-[9px] font-bold text-[var(--meeting-danger)] transition-opacity ${unreadChatCount > 0 ? 'opacity-100' : 'opacity-0'}`}
-                  aria-hidden={unreadChatCount <= 0}
-                >
-                  {unreadChatCount > 0 ? unreadChatCount : '0'}
-                </span>
-              </button>
-
-            </div>
-          </div>
+    <footer className="relative z-30 shrink-0 bg-[#202124] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
+        {/* Left: time | room code (tablet/desktop) */}
+        <div className="hidden min-w-0 items-center gap-3 text-[15px] text-white md:flex">
+          <span className="font-medium">{clock}</span>
+          <span className="h-4 w-px bg-white/30" />
+          <span className="truncate font-medium tracking-wide">{roomId}</span>
         </div>
 
-        <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
-          <ControlButton
-            active={isMicEnabled}
-            label={isMicEnabled ? 'Mute' : 'Unmute'}
+        {/* Center: main call controls */}
+        <div className="flex items-center justify-center gap-2 sm:gap-3">
+          <RoundButton
             icon={isMicEnabled ? Mic : MicOff}
+            label={isMicEnabled ? 'Turn off microphone' : 'Turn on microphone'}
             onClick={onToggleMicrophone}
+            pressed={!isMicEnabled}
+            tone={isMicEnabled ? 'default' : 'off'}
           />
-          <ControlButton
-            active={isCameraEnabled}
-            label={isCameraEnabled ? 'Camera On' : 'Camera Off'}
+          <RoundButton
             icon={isCameraEnabled ? Video : VideoOff}
+            label={isCameraEnabled ? 'Turn off camera' : 'Turn on camera'}
             onClick={onToggleCamera}
+            pressed={!isCameraEnabled}
+            tone={isCameraEnabled ? 'default' : 'off'}
           />
-          <ControlButton
-            active={isHandRaised}
-            label={isHandRaised ? 'Lower Hand' : 'Raise Hand'}
+          <RoundButton
+            className="hidden sm:block"
+            icon={captionsEnabled ? Captions : CaptionsOff}
+            isLoading={captionsRuntimeStatus === 'starting'}
+            label={captionsEnabled ? 'Turn off captions' : 'Turn on captions'}
+            onClick={onToggleCaptions}
+            pressed={captionsEnabled}
+            tone={captionsEnabled ? 'active' : 'default'}
+          />
+          <RoundButton
             icon={Hand}
+            label={isHandRaised ? 'Lower hand' : 'Raise hand'}
             onClick={onToggleRaiseHand}
+            pressed={isHandRaised}
+            tone={isHandRaised ? 'active' : 'default'}
           />
-          <ControlButton
-            active={isScreenSharing}
-            disabled={!isScreenShareSupported || isScreenShareTransitioning}
-            label={isScreenSharing ? 'Stop Share' : 'Share Screen'}
-            icon={MonitorUp}
-            isLoading={isScreenShareTransitioning}
-            loadingLabel={isScreenSharing ? 'Stopping' : 'Starting'}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              onToggleScreenShare?.(event);
-            }}
-          />
+          <div className="hidden sm:block">{shareButton}</div>
 
-          <div ref={desktopMoreMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setIsDesktopMoreMenuOpen((currentState) => !currentState)}
-              className="inline-flex min-w-[92px] flex-col items-center justify-center gap-2 rounded-[22px] border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--meeting-text)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d9dcf0] hover:bg-white"
-              aria-expanded={isDesktopMoreMenuOpen}
-              aria-haspopup="menu"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <MoreHorizontal className="h-4.5 w-4.5" />
-                More
-                <span
-                  className={`inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#fff1f5] px-1 py-0.5 text-[9px] font-bold text-[var(--meeting-danger)] transition-opacity ${unreadChatCount > 0 ? 'opacity-100' : 'opacity-0'}`}
-                  aria-hidden={unreadChatCount <= 0}
+          <div ref={menuRef} className="relative">
+            <RoundButton
+              badge={isModerator ? waitingCount : 0}
+              icon={MoreVertical}
+              label="More options"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              pressed={isMenuOpen}
+            />
+
+            {isMenuOpen ? (
+              <>
+                <div
+                  className="fixed inset-0 z-40 bg-black/40 md:hidden"
+                  aria-hidden="true"
+                  onClick={() => setIsMenuOpen(false)}
+                />
+                <div
+                  role="menu"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl bg-white pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-2xl md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
                 >
-                  {unreadChatCount > 0 ? unreadChatCount : '0'}
-                </span>
-              </span>
-              <ChevronDown className={`h-3.5 w-3.5 transition ${isDesktopMoreMenuOpen ? 'rotate-180' : ''}`} />
-            </button>
+                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#dadce0] md:hidden" />
+                  <div className="flex items-center justify-between px-5 pb-2 md:hidden">
+                    <p className="text-base font-medium text-[#202124]">Meeting options</p>
+                    <button
+                      type="button"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+                      aria-label="Close menu"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
 
-            {isDesktopMoreMenuOpen ? (
-              <div
-                role="menu"
-                className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-40 w-[min(85vw,320px)] -translate-x-1/2 overflow-hidden rounded-[20px] border border-[#E6E8F2] bg-white p-2.5 shadow-[0_14px_40px_rgba(20,36,89,0.12)]"
-              >
-                {renderMoreActions(() => setIsDesktopMoreMenuOpen(false))}
-              </div>
+                  <div className="sm:hidden">
+                    <MenuItem
+                      disabled={!isScreenShareSupported}
+                      icon={MonitorUp}
+                      isLoading={isScreenShareTransitioning}
+                      label={isScreenSharing ? 'Stop presenting' : 'Share screen'}
+                      onClick={runAndClose(() => onToggleScreenShare?.())}
+                    />
+                    <MenuItem
+                      icon={captionsEnabled ? CaptionsOff : Captions}
+                      isLoading={captionsRuntimeStatus === 'starting'}
+                      label={captionsEnabled ? 'Turn off captions' : 'Turn on captions'}
+                      onClick={runAndClose(onToggleCaptions)}
+                    />
+                  </div>
+                  <MenuItem icon={Link2} label="Copy meeting link" onClick={runAndClose(onCopyInvite)} />
+                  <MenuItem
+                    icon={LayoutGrid}
+                    label={layoutMode === 'speaker' ? 'Switch to grid layout' : 'Switch to speaker layout'}
+                    onClick={runAndClose(onCycleLayout)}
+                  />
+                  <div className="md:hidden">
+                    <MenuItem
+                      badge={unreadChatCount}
+                      icon={MessageSquare}
+                      label="Chat"
+                      onClick={runAndClose(() => onTogglePanel('chat'))}
+                    />
+                    <MenuItem
+                      icon={Users}
+                      label={`People (${participantCount})`}
+                      onClick={runAndClose(() => onTogglePanel('participants'))}
+                    />
+                  </div>
+                  <MenuItem icon={Hand} label="Raised hands" onClick={runAndClose(() => onTogglePanel('hands'))} />
+                  <MenuDivider />
+                  <MenuItem
+                    icon={Radio}
+                    label={isRecording ? 'Stop my recording' : 'Record on this device'}
+                    onClick={runAndClose(onToggleRecording)}
+                  />
+                  {hasRecordingReady && !isRecording ? (
+                    <MenuItem icon={Download} label="Download my recording" onClick={runAndClose(onDownloadRecording)} />
+                  ) : null}
+                  {hasUploadedRecording ? (
+                    <MenuItem
+                      icon={Download}
+                      label="Download room recording"
+                      onClick={runAndClose(onDownloadUploadedRecording)}
+                    />
+                  ) : null}
+                  <MenuItem
+                    icon={FileText}
+                    label="Transcript & summary"
+                    onClick={runAndClose(() => onTogglePanel('transcript'))}
+                  />
+                  <MenuItem icon={ClipboardList} label="Meeting recap" onClick={runAndClose(onOpenRecap)} />
+
+                  {isModerator ? (
+                    <>
+                      <MenuDivider />
+                      <p className="px-5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-[#5f6368]">
+                        Host controls
+                      </p>
+                      <MenuItem
+                        badge={waitingCount}
+                        icon={Users}
+                        label="Waiting room"
+                        onClick={runAndClose(() => onTogglePanel('queue'))}
+                      />
+                      <MenuItem
+                        icon={ShieldCheck}
+                        label="Meeting safety & permissions"
+                        onClick={runAndClose(() => onTogglePanel('moderation'))}
+                      />
+                      <MenuItem
+                        icon={Radio}
+                        label={activeRoomRecording ? 'Stop room recording' : 'Start room recording'}
+                        onClick={runAndClose(onToggleRoomRecording)}
+                      />
+                      <MenuItem icon={MicOff} label="Mute everyone" onClick={runAndClose(onMuteAllParticipants)} />
+                      <MenuItem
+                        icon={VideoOff}
+                        label="Turn off everyone's camera"
+                        onClick={runAndClose(onCameraOffAllParticipants)}
+                      />
+                    </>
+                  ) : null}
+
+                  <MenuDivider />
+                  <MenuItem
+                    icon={Activity}
+                    label="Connection quality"
+                    onClick={runAndClose(() => onTogglePanel('diagnostics'))}
+                  />
+                  <MenuItem icon={History} label="Meeting activity" onClick={runAndClose(() => onTogglePanel('history'))} />
+                  <div className="px-5 pb-2 pt-3 md:hidden">
+                    <p className="flex items-center gap-2 text-sm text-[#5f6368]">
+                      <Copy className="h-4 w-4" />
+                      Meeting code: <span className="font-medium text-[#202124]">{roomId}</span>
+                    </p>
+                  </div>
+                </div>
+              </>
             ) : null}
           </div>
 
-          <ControlButton
-            danger
-            label="Leave"
-            icon={PhoneOff}
-            onClick={onLeaveMeeting}
-          />
-        </div>
-      </div>
-
-      {isMobileMoreMenuOpen ? (
-        <div className="fixed inset-0 z-50 sm:hidden">
           <button
             type="button"
-            aria-label="Close more actions"
-            className="absolute inset-0 bg-[rgba(20,36,89,0.28)]"
-            onClick={() => setIsMobileMoreMenuOpen(false)}
-          />
-          <div className="absolute inset-x-2 bottom-[4.9rem] overflow-hidden rounded-[18px] border border-[#E6E8F2] bg-white p-2 shadow-[0_18px_44px_rgba(20,36,89,0.24)]">
-            {renderMoreActions(() => setIsMobileMoreMenuOpen(false))}
-          </div>
+            onClick={onLeaveMeeting}
+            aria-label="Leave call"
+            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#ea4335] text-white transition-colors hover:bg-[#d33b2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ea4335] focus-visible:ring-offset-2 focus-visible:ring-offset-[#202124] md:h-11 md:w-14 lg:h-12 lg:w-16"
+            title="Leave call"
+          >
+            <PhoneOff className="h-5 w-5" />
+          </button>
         </div>
-      ) : null}
-    </div>
+
+        {/* Right: panels (tablet/desktop) */}
+        <div className="hidden items-center justify-end gap-1 md:flex">
+          <RoundButton
+            badge={participantCount}
+            icon={Users}
+            label="People"
+            onClick={() => onTogglePanel('participants')}
+            pressed={isPanelOpen('participants')}
+            tone={isPanelOpen('participants') ? 'active' : 'ghost'}
+          />
+          <RoundButton
+            badge={isPanelOpen('chat') ? 0 : unreadChatCount}
+            icon={MessageSquare}
+            label="Chat with everyone"
+            onClick={() => onTogglePanel('chat')}
+            pressed={isPanelOpen('chat')}
+            tone={isPanelOpen('chat') ? 'active' : 'ghost'}
+          />
+          {isModerator ? (
+            <RoundButton
+              badge={waitingCount}
+              icon={ShieldCheck}
+              label="Host controls"
+              onClick={() => onTogglePanel(waitingCount > 0 ? 'queue' : 'moderation')}
+              pressed={isPanelOpen('queue') || isPanelOpen('moderation')}
+              tone={isPanelOpen('queue') || isPanelOpen('moderation') ? 'active' : 'ghost'}
+            />
+          ) : null}
+        </div>
+      </div>
+    </footer>
   );
 }
 

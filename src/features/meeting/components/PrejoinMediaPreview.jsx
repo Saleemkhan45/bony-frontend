@@ -1,12 +1,32 @@
-import { Camera, Mic } from 'lucide-react';
+import { Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { createInitials } from '../utils/meetingRoom';
-import SkeletonBlock from './SkeletonBlock';
-import SkeletonText from './SkeletonText';
+
+function PreviewToggle({ enabled, label, offIcon: OffIcon, onIcon: OnIcon, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={!enabled}
+      title={label}
+      className={`inline-flex h-14 w-14 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+        enabled
+          ? 'border-white/80 bg-transparent text-white hover:bg-white/15'
+          : 'border-transparent bg-[#ea4335] text-white hover:bg-[#d33b2c]'
+      }`}
+    >
+      {enabled ? <OnIcon className="h-6 w-6" /> : <OffIcon className="h-6 w-6" />}
+    </button>
+  );
+}
 
 function PrejoinMediaPreview({
   audioEnabled,
+  audioLevel = 0,
   displayName,
   hasVideoTrack = false,
+  onToggleAudio,
+  onToggleVideo,
   previewError,
   previewStatus,
   previewVideoRef,
@@ -14,58 +34,75 @@ function PrejoinMediaPreview({
 }) {
   const showVideoPreview = videoEnabled && previewStatus === 'ready' && hasVideoTrack;
   const isPreviewLoading = videoEnabled && previewStatus === 'loading';
+  const statusMessage = !videoEnabled
+    ? 'Camera is off'
+    : isPreviewLoading
+      ? 'Camera is starting'
+      : previewStatus === 'ready' && !hasVideoTrack
+        ? 'No camera found'
+        : previewStatus === 'blocked'
+          ? 'Camera access is blocked'
+          : previewStatus === 'unsupported'
+            ? 'Camera preview is not supported in this browser'
+            : previewError || '';
 
   return (
-    <div className="overflow-hidden rounded-[24px] border border-[var(--meeting-border)] bg-white shadow-[0_18px_48px_rgba(20,36,89,0.12)] sm:rounded-[30px]">
-      <div className="relative overflow-hidden rounded-[22px] border border-[#edf0fa] bg-[var(--meeting-surface-tint)] sm:rounded-[28px]">
-        {showVideoPreview ? (
-          <video
-            ref={previewVideoRef}
-            autoPlay
-            playsInline
-            muted
-            className="aspect-[4/3] w-full bg-[#dfe6fb] object-cover"
-          />
-        ) : isPreviewLoading ? (
-          <div className="relative flex aspect-[4/3] min-h-[220px] flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,#e5e9ff_0%,#edf2ff_55%,#f3f6ff_100%)] p-4 sm:min-h-[280px] sm:p-5">
-            <SkeletonBlock className="h-8 w-36" roundedClassName="rounded-full" />
-            <div className="space-y-3">
-              <SkeletonBlock className="h-[150px] w-full" roundedClassName="rounded-[20px]" />
-              <SkeletonText lines={2} />
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#202124] shadow-[0_2px_12px_rgba(60,64,67,0.25)] sm:aspect-video">
+      {showVideoPreview ? (
+        <video
+          ref={previewVideoRef}
+          autoPlay
+          playsInline
+          muted
+          className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-white">
+          {isPreviewLoading ? (
+            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-white" />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#6658f5] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
+              {createInitials(displayName || 'You') || 'Y'}
             </div>
-          </div>
-        ) : (
-          <div className="relative flex aspect-[4/3] min-h-[220px] items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.85),transparent_34%),linear-gradient(140deg,#dce4ff_0%,#d7f3ee_48%,#ffe7d7_100%)] sm:min-h-[280px]">
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.04))]" />
-            <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/80 bg-white/78 text-2xl font-bold tracking-[0.08em] text-[var(--meeting-text)] shadow-[0_18px_40px_rgba(20,36,89,0.10)] backdrop-blur-sm sm:h-28 sm:w-28 sm:text-3xl">
-              {createInitials(displayName || 'You')}
-            </div>
-            <p className="absolute bottom-3 left-3 right-3 rounded-2xl border border-white/70 bg-white/82 px-3 py-1.5 text-center text-[11px] font-semibold leading-5 text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] backdrop-blur-sm sm:bottom-4 sm:left-4 sm:right-4 sm:rounded-full sm:px-4 sm:py-2 sm:text-xs">
-              {!videoEnabled
-                ? 'Camera preview is turned off for this join.'
-                : previewStatus === 'loading'
-                  ? 'Starting your camera preview...'
-                  : previewStatus === 'ready' && !hasVideoTrack
-                    ? 'No camera video track is available on this device right now.'
-                  : previewStatus === 'blocked'
-                    ? 'Camera access is blocked. You can still join without media.'
-                    : previewStatus === 'unsupported'
-                      ? 'This browser cannot show a local camera preview.'
-                      : previewError || 'Camera preview is unavailable right now.'}
-            </p>
-          </div>
-        )}
-
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dde1fb] bg-white/88 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5a4cf1] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.14em]">
-            <Camera className="h-3.5 w-3.5" />
-            {videoEnabled ? 'Camera Ready' : 'Camera Off'}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d7ebff] bg-white/88 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#2d6eb8] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.14em]">
-            <Mic className="h-3.5 w-3.5" />
-            {audioEnabled ? 'Mic Ready' : 'Mic Off'}
-          </span>
+          )}
+          {statusMessage ? <p className="px-6 text-center text-base text-white/90 sm:text-lg">{statusMessage}</p> : null}
         </div>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent" />
+      <p className="absolute left-4 top-3 max-w-[70%] truncate text-sm font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
+        {displayName || 'You'}
+      </p>
+
+      {/* Live mic level, like Meet's three dots */}
+      {audioEnabled ? (
+        <span className="absolute right-4 top-3 inline-flex h-8 w-8 items-center justify-center gap-[3px] rounded-full bg-[#6658f5]">
+          {[0.15, 0.35, 0.15].map((threshold, index) => (
+            <span
+              key={index}
+              className="w-[4px] rounded-full bg-white transition-all duration-100"
+              style={{ height: `${4 + Math.min(1, Math.max(0, audioLevel - threshold) * 2.2) * (index === 1 ? 12 : 8)}px` }}
+            />
+          ))}
+        </span>
+      ) : null}
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
+      <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-4">
+        <PreviewToggle
+          enabled={audioEnabled}
+          label={audioEnabled ? 'Turn off microphone' : 'Turn on microphone'}
+          offIcon={MicOff}
+          onClick={onToggleAudio}
+          onIcon={Mic}
+        />
+        <PreviewToggle
+          enabled={videoEnabled}
+          label={videoEnabled ? 'Turn off camera' : 'Turn on camera'}
+          offIcon={VideoOff}
+          onClick={onToggleVideo}
+          onIcon={Video}
+        />
       </div>
     </div>
   );

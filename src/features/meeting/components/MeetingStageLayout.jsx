@@ -1,6 +1,8 @@
-import { memo, useMemo } from 'react';
-import MeetingVideoGrid from './MeetingVideoGrid';
+import { memo, useMemo, useState } from 'react';
 import ParticipantVideoCard from './ParticipantVideoCard';
+import useTileLayout from '../hooks/useTileLayout';
+
+const TILE_GAP = 8;
 
 function pickPrimaryParticipant({
   activeSpeakerUserId,
@@ -35,35 +37,34 @@ function buildCaptionLookupBySpeaker(activeCaptionSegments = []) {
   (Array.isArray(activeCaptionSegments) ? activeCaptionSegments : [])
     .filter((segment) => typeof segment?.content === 'string' && segment.content.trim())
     .forEach((segment) => {
-      const lookupKeys = [
+      [
         normalizeCaptionKey(segment.speakerUserId),
         normalizeCaptionKey(segment.speakerUserName),
         normalizeCaptionKey(segment.speakerLabel),
-      ].filter(Boolean);
-
-      lookupKeys.forEach((speakerKey) => {
-        const currentLines = captionLookup.get(speakerKey) ?? [];
-        captionLookup.set(speakerKey, [...currentLines, segment].slice(-2));
-      });
+      ]
+        .filter(Boolean)
+        .forEach((speakerKey) => {
+          const currentLines = captionLookup.get(speakerKey) ?? [];
+          captionLookup.set(speakerKey, [...currentLines, segment].slice(-2));
+        });
     });
 
   return captionLookup;
 }
 
-function getCaptionLinesForParticipant(captionLookup, participant) {
-  const byUserId = captionLookup.get(normalizeCaptionKey(participant.userId));
+const EMPTY_LINES = [];
 
-  if (byUserId?.length) {
-    return byUserId;
-  }
-
-  return captionLookup.get(normalizeCaptionKey(participant.userName)) ?? [];
+function getCaptionLines(captionLookup, participant) {
+  return (
+    captionLookup.get(normalizeCaptionKey(participant.userId)) ??
+    captionLookup.get(normalizeCaptionKey(participant.userName)) ??
+    EMPTY_LINES
+  );
 }
 
 function MeetingStageLayout({
   activeSpeakerUserId,
   captionSegments = [],
-  hasRecordingReady,
   isRecordingLocal,
   layoutMode,
   localVideoRef,
@@ -73,6 +74,8 @@ function MeetingStageLayout({
   presenterUserId,
   spotlightUserId,
 }) {
+  const [gridElement, setGridElement] = useState(null);
+  const captionLookup = useMemo(() => buildCaptionLookupBySpeaker(captionSegments), [captionSegments]);
   const primaryParticipant = pickPrimaryParticipant({
     activeSpeakerUserId,
     participants,
@@ -80,114 +83,90 @@ function MeetingStageLayout({
     presenterUserId,
     spotlightUserId,
   });
-  const captionLookupBySpeaker = useMemo(
-    () => buildCaptionLookupBySpeaker(captionSegments),
-    [captionSegments],
-  );
-  const shouldUseStageLayout =
+  const localParticipant = participants.find((participant) => participant.isLocal) ?? null;
+  const remoteParticipants = participants.filter((participant) => !participant.isLocal);
+  const wantsStage =
     layoutMode === 'speaker' || Boolean(presenterUserId) || Boolean(spotlightUserId) || Boolean(pinnedUserId);
+  const useStage = wantsStage && participants.length > 1 && Boolean(primaryParticipant);
+  // 1-on-1 call: the other person fills the screen, you float in the corner (like Meet).
+  const useSelfPip = !useStage && remoteParticipants.length === 1 && Boolean(localParticipant);
+  const gridParticipants = useSelfPip ? remoteParticipants : participants;
+  const { tileWidth, tileHeight } = useTileLayout(gridElement, gridParticipants.length, TILE_GAP);
 
-  if (!shouldUseStageLayout || !primaryParticipant) {
+  function renderTile(participant, variant) {
     return (
-      <MeetingVideoGrid
-        activeCaptionSegments={captionSegments}
-        activeSpeakerUserId={activeSpeakerUserId}
-        hasRecordingReady={hasRecordingReady}
-        isRecordingLocal={isRecordingLocal}
-        localVideoRef={localVideoRef}
+      <ParticipantVideoCard
+        captionLines={getCaptionLines(captionLookup, participant)}
+        isActiveSpeaker={activeSpeakerUserId === participant.userId && participants.length > 1}
+        isPinned={pinnedUserId === participant.userId}
+        isPresenting={presenterUserId === participant.userId || Boolean(participant.isPresenting)}
+        isRecordingLocal={participant.isLocal && isRecordingLocal}
+        isSpotlighted={spotlightUserId === participant.userId}
+        localVideoRef={participant.isLocal ? localVideoRef : null}
+        mediaOverrideStream={participant.presentationStream ?? null}
         onPinParticipant={onPinParticipant}
-        participants={participants}
-        pinnedUserId={pinnedUserId}
-        presenterUserId={presenterUserId}
-        spotlightUserId={spotlightUserId}
+        participant={participant}
+        showPinButton={!participant.isLocal && participants.length > 2}
+        variant={variant}
       />
     );
   }
 
-  const secondaryParticipants = participants.filter(
-    (participant) => participant.userId !== primaryParticipant.userId,
-  );
-  const stageTitle = presenterUserId
-    ? 'Presentation focus'
-    : spotlightUserId
-      ? 'Host spotlight'
-      : pinnedUserId
-        ? 'Pinned speaker'
-        : 'Speaker view';
-  const stageSubtitle = presenterUserId
-    ? 'The presenter stays large while the rest of the room stays visible in the filmstrip.'
-    : spotlightUserId
-      ? 'The host spotlight is currently leading the room for everyone.'
-      : pinnedUserId
-        ? 'This pinned participant stays on your stage locally.'
-        : 'The most important speaker stays centered while the rest of the room follows below.';
+  if (useStage) {
+    const secondaryParticipants = participants.filter(
+      (participant) => participant.userId !== primaryParticipant.userId,
+    );
+
+    return (
+      <div className="flex h-full min-h-0 w-full flex-col gap-2 md:flex-row">
+        <div className="min-h-0 min-w-0 flex-1">{renderTile(primaryParticipant, 'stage')}</div>
+        <div className="flex shrink-0 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:w-[220px] md:flex-col md:overflow-y-auto md:overflow-x-hidden md:pb-0 lg:w-[260px] [&::-webkit-scrollbar]:hidden">
+          {secondaryParticipants.map((participant) => (
+            <div
+              key={participant.userId}
+              className="aspect-[3/4] h-[112px] shrink-0 sm:h-[132px] md:aspect-video md:h-auto md:w-full"
+            >
+              {renderTile(participant, 'strip')}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <section className="rounded-[22px] border border-[var(--meeting-border)] bg-white/86 p-2 shadow-[0_14px_36px_rgba(20,36,89,0.10)] backdrop-blur-xl sm:rounded-[32px] sm:p-4">
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-3 py-2 sm:mb-4 sm:rounded-[26px] sm:px-4 sm:py-3">
-        <div>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#7b84a4] sm:text-[11px] sm:tracking-[0.2em]">
-            Stage mode
-          </p>
-          <h2 className="mt-0.5 text-[15px] font-semibold tracking-tight text-[var(--meeting-text)] sm:mt-1 sm:text-lg">
-            {stageTitle}
-          </h2>
-          <p className="mt-0.5 hidden text-xs text-[var(--meeting-muted)] sm:mt-1 sm:block sm:text-sm">
-            {stageSubtitle}
-          </p>
+    <div className="relative h-full min-h-0 w-full">
+      <div
+        ref={setGridElement}
+        className="flex h-full w-full flex-wrap content-center items-center justify-center"
+        style={{ gap: `${TILE_GAP}px` }}
+      >
+        {tileWidth > 0
+          ? gridParticipants.map((participant) => (
+              <div
+                key={participant.userId}
+                className="shrink-0 transition-[width,height] duration-300 ease-out"
+                style={{ width: `${tileWidth}px`, height: `${tileHeight}px` }}
+              >
+                {renderTile(participant, useSelfPip ? 'stage' : 'grid')}
+              </div>
+            ))
+          : null}
+      </div>
+
+      {useSelfPip ? (
+        <div className="absolute bottom-3 right-3 z-10 aspect-[3/4] w-[96px] overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-white/10 min-[400px]:w-[112px] sm:aspect-video sm:w-[220px] lg:w-[260px]">
+          {renderTile(localParticipant, 'pip')}
         </div>
-
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--meeting-border)] bg-white px-2.5 py-1 text-[10px] font-semibold text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.06)] sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--meeting-success)]" />
-          {participants.length} participant{participants.length === 1 ? '' : 's'}
-        </span>
-      </div>
-
-      <div className="grid gap-2 sm:gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.95fr)]">
-        <ParticipantVideoCard
-          captionLines={getCaptionLinesForParticipant(captionLookupBySpeaker, primaryParticipant)}
-          hasRecordingReady={primaryParticipant.isLocal && hasRecordingReady}
-          isActiveSpeaker={activeSpeakerUserId === primaryParticipant.userId}
-          isPinned={pinnedUserId === primaryParticipant.userId}
-          isPresenting={presenterUserId === primaryParticipant.userId || primaryParticipant.isPresenting}
-          isRecordingLocal={primaryParticipant.isLocal && isRecordingLocal}
-          isSpotlighted={spotlightUserId === primaryParticipant.userId}
-          isStageCard
-          mediaOverrideStream={primaryParticipant.presentationStream ?? null}
-          onPinParticipant={onPinParticipant}
-          participant={primaryParticipant}
-          localVideoRef={primaryParticipant.isLocal ? localVideoRef : null}
-          showPinButton={!primaryParticipant.isLocal}
-        />
-
-        {secondaryParticipants.length > 0 ? (
-          <MeetingVideoGrid
-            activeCaptionSegments={captionSegments}
-            activeSpeakerUserId={activeSpeakerUserId}
-            compact
-            hasRecordingReady={hasRecordingReady}
-            isRecordingLocal={isRecordingLocal}
-            localVideoRef={localVideoRef}
-            onPinParticipant={onPinParticipant}
-            participants={secondaryParticipants}
-            pinnedUserId={pinnedUserId}
-            presenterUserId={presenterUserId}
-            showHeader={false}
-            spotlightUserId={spotlightUserId}
-            title="Room strip"
-            subtitle="Secondary participants stay visible while the stage stays focused."
-          />
-        ) : null}
-      </div>
-    </section>
+      ) : null}
+    </div>
   );
 }
 
-function areMeetingStageLayoutPropsEqual(previousProps, nextProps) {
+function arePropsEqual(previousProps, nextProps) {
   return (
     previousProps.activeSpeakerUserId === nextProps.activeSpeakerUserId &&
     previousProps.captionSegments === nextProps.captionSegments &&
-    previousProps.hasRecordingReady === nextProps.hasRecordingReady &&
     previousProps.isRecordingLocal === nextProps.isRecordingLocal &&
     previousProps.layoutMode === nextProps.layoutMode &&
     previousProps.localVideoRef === nextProps.localVideoRef &&
@@ -198,4 +177,4 @@ function areMeetingStageLayoutPropsEqual(previousProps, nextProps) {
   );
 }
 
-export default memo(MeetingStageLayout, areMeetingStageLayoutPropsEqual);
+export default memo(MeetingStageLayout, arePropsEqual);

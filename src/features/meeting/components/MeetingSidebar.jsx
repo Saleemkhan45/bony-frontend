@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { X } from 'lucide-react';
 import SidebarSkeleton from './SidebarSkeleton';
 
@@ -12,25 +12,34 @@ const RaisedHandsPanel = lazy(() => import('./RaisedHandsPanel'));
 const TranscriptPanel = lazy(() => import('./TranscriptPanel'));
 const WaitingRoomQueuePanel = lazy(() => import('./WaitingRoomQueuePanel'));
 
+const TAB_TITLES = {
+  chat: 'In-call messages',
+  participants: 'People',
+  hands: 'Raised hands',
+  queue: 'Waiting room',
+  moderation: 'Host controls',
+  transcript: 'Transcript',
+  diagnostics: 'Connection quality',
+  history: 'Meeting activity',
+};
+
 function TabButton({ active, badgeCount = 0, label, onClick }) {
-  const hasBadge = badgeCount > 0;
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[13px] ${
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
         active
-          ? 'bg-white text-[var(--meeting-text)] shadow-[0_10px_24px_rgba(20,36,89,0.10)]'
-          : 'text-[var(--meeting-muted)] hover:bg-white/70 hover:text-[var(--meeting-text)]'
+          ? 'border-transparent bg-[#e8e6ff] text-[#3b2fc9]'
+          : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]'
       }`}
     >
       {label}
-      <span
-        className={`inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#fff1f5] px-1.5 py-0.5 text-[10px] font-bold text-[var(--meeting-danger)] transition-opacity ${hasBadge ? 'opacity-100' : 'opacity-0'}`}
-        aria-hidden={!hasBadge}
-      >
-        {hasBadge ? badgeCount : '0'}
-      </span>
+      {badgeCount > 0 ? (
+        <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#6658f5] px-1 text-[10px] font-bold leading-[18px] text-white">
+          {badgeCount}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -99,70 +108,69 @@ function SidebarCard({
   const isActivePanelLoading = Boolean(resolvedPanelLoadingByTab[activeTab]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-[22px] border border-[var(--meeting-border)] bg-white/92 shadow-[0_20px_55px_rgba(20,36,89,0.12)] backdrop-blur-xl sm:min-h-[520px] sm:rounded-[32px]">
-      <div className="flex items-center justify-between gap-2.5 border-b border-[var(--meeting-border)] px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-4">
-        <div className="min-w-0 flex-1 rounded-[16px] border border-[var(--meeting-border)] bg-[var(--meeting-bg)] p-1 sm:rounded-[20px] sm:p-1.5">
-          <div className="flex gap-1 overflow-x-auto pb-0.5">
-            <TabButton
-              active={activeTab === 'chat'}
-              badgeCount={activeTab === 'chat' ? 0 : unreadChatCount}
-              label="Chat"
-              onClick={() => onChangeTab('chat')}
-            />
-            <TabButton
-              active={activeTab === 'participants'}
-              label="Participants"
-              onClick={() => onChangeTab('participants')}
-            />
-            <TabButton
-              active={activeTab === 'hands'}
-              label="Hands"
-              onClick={() => onChangeTab('hands')}
-            />
-            {isModerator ? (
-              <>
-                <TabButton
-                  active={activeTab === 'queue'}
-                  badgeCount={waitingParticipants.length}
-                  label="Queue"
-                  onClick={() => onChangeTab('queue')}
-                />
-                <TabButton
-                  active={activeTab === 'moderation'}
-                  label="Moderation"
-                  onClick={() => onChangeTab('moderation')}
-                />
-              </>
-            ) : null}
-            <TabButton
-              active={activeTab === 'transcript'}
-              label="Transcript"
-              onClick={() => onChangeTab('transcript')}
-            />
-            <TabButton
-              active={activeTab === 'diagnostics'}
-              label="Diagnostics"
-              onClick={() => onChangeTab('diagnostics')}
-            />
-            <TabButton
-              active={activeTab === 'history'}
-              label="History"
-              onClick={() => onChangeTab('history')}
-            />
-          </div>
-        </div>
-
+    <div className="flex h-full min-h-0 flex-col bg-white text-[#202124] md:rounded-2xl">
+      <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(env(safe-area-inset-top),14px)] md:px-5 md:pt-4">
+        <h2 className="truncate text-lg font-medium md:text-[18px]">{TAB_TITLES[activeTab] ?? 'Meeting'}</h2>
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--meeting-border)] bg-white text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] transition hover:bg-[var(--meeting-surface-tint)] hover:text-[var(--meeting-text)] sm:h-10 sm:w-10 xl:hidden"
-          aria-label="Close meeting sidebar"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4]"
+          aria-label="Close panel"
         >
-          <X className="h-4.5 w-4.5" />
+          <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 p-2.5 sm:p-4">
+      <div className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:px-5 [&::-webkit-scrollbar]:hidden">
+        <TabButton
+          active={activeTab === 'chat'}
+          badgeCount={activeTab === 'chat' ? 0 : unreadChatCount}
+          label="Chat"
+          onClick={() => onChangeTab('chat')}
+        />
+        <TabButton
+          active={activeTab === 'participants'}
+          label="People"
+          onClick={() => onChangeTab('participants')}
+        />
+        <TabButton
+          active={activeTab === 'hands'}
+          label="Hands"
+          onClick={() => onChangeTab('hands')}
+        />
+        {isModerator ? (
+          <>
+            <TabButton
+              active={activeTab === 'queue'}
+              badgeCount={waitingParticipants.length}
+              label="Waiting"
+              onClick={() => onChangeTab('queue')}
+            />
+            <TabButton
+              active={activeTab === 'moderation'}
+              label="Host"
+              onClick={() => onChangeTab('moderation')}
+            />
+          </>
+        ) : null}
+        <TabButton
+          active={activeTab === 'transcript'}
+          label="Transcript"
+          onClick={() => onChangeTab('transcript')}
+        />
+        <TabButton
+          active={activeTab === 'diagnostics'}
+          label="Diagnostics"
+          onClick={() => onChangeTab('diagnostics')}
+        />
+        <TabButton
+          active={activeTab === 'history'}
+          label="History"
+          onClick={() => onChangeTab('history')}
+        />
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-[#e8eaed] p-3 md:p-4">
         {isActivePanelLoading ? (
           <SidebarSkeleton tab={activeTab} />
         ) : activeTab === 'chat' ? (
@@ -274,25 +282,34 @@ function SidebarCard({
 }
 
 function MeetingSidebar(props) {
-  const { isOpen } = props;
+  const { isOpen, onClose } = props;
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        onClose?.();
+      }
+    }
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) {
+    return null;
+  }
 
   return (
-    <>
-      <div className="hidden w-full xl:block xl:h-[min(74vh,720px)] xl:max-w-[390px] xl:self-start 2xl:max-w-[410px]">
-        <SidebarCard {...props} />
-      </div>
-
-      {isOpen ? (
-        <div className="fixed inset-0 z-40 bg-[rgba(20,36,89,0.16)] p-0 backdrop-blur-sm sm:p-4 xl:hidden">
-          <div className="mt-auto flex h-full w-full flex-col sm:ml-auto sm:max-w-[420px]">
-            <div className="mx-auto mb-1 mt-1 h-1.5 w-14 rounded-full bg-[#cfd5ea] sm:hidden" />
-            <div className="h-[min(86vh,760px)] w-full px-2 pb-2 sm:h-full sm:px-0 sm:pb-0">
-              <SidebarCard {...props} />
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>
+    <aside
+      aria-label="Meeting side panel"
+      className="fixed inset-0 z-40 flex flex-col bg-white md:static md:z-auto md:h-full md:w-[340px] md:shrink-0 md:rounded-2xl lg:w-[380px]"
+    >
+      <SidebarCard {...props} />
+    </aside>
   );
 }
 

@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { MessageSquare, Radio, Users, WifiOff, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLoader from '../components/AppLoader';
 import MeetingControlBar from '../components/MeetingControlBar';
 import MeetingExitScreen from '../components/MeetingExitScreen';
-import MeetingStageSkeleton from '../components/MeetingStageSkeleton';
 import RecordingConsentBanner from '../components/RecordingConsentBanner';
 import MeetingStageLayout from '../components/MeetingStageLayout';
 import MeetingSidebar from '../components/MeetingSidebar';
 import MeetingStatusToast from '../components/MeetingStatusToast';
-import MeetingTopBar from '../components/MeetingTopBar';
 import PermissionGate from '../components/PermissionGate';
 import UploadStatusCard from '../components/UploadStatusCard';
 import useCaptions from '../hooks/useCaptions';
@@ -23,8 +21,8 @@ function MeetingRoomPage() {
   const navigate = useNavigate();
   const { roomId = '' } = useParams();
   const meetingRoom = useMeetingRoom(roomId);
-  const [isMobileTransportExpanded, setIsMobileTransportExpanded] = useState(false);
   const participantQualityCacheRef = useRef(new Map());
+  const [areAlertsDismissed, setAreAlertsDismissed] = useState(false);
   const meetingHistory = useMeetingHistory(roomId, {
     activeTab: meetingRoom.activeSidebarTab,
     enabled:
@@ -134,51 +132,6 @@ function MeetingRoomPage() {
     });
   }, [meetingRoom.admissionStatus, navigate, roomId]);
 
-  async function handleCopyInvite() {
-    try {
-      await navigator.clipboard.writeText(meetingRoom.inviteLink);
-      meetingRoom.showStatusNotice('Link copied to clipboard.', 'success');
-      meetingRoom.appendSystemMessage('Invite link copied to the clipboard.');
-    } catch {
-      meetingRoom.showStatusNotice('Clipboard access was blocked. Copy the invite link manually.', 'warning');
-      meetingRoom.appendSystemMessage(
-        `Clipboard access was blocked. Share this link manually: ${meetingRoom.inviteLink}`,
-      );
-    }
-  }
-
-  function handleLeaveMeeting() {
-    meetingRoom.leaveMeeting();
-    navigate('/');
-  }
-
-  if (meetingRoom.exitState) {
-    return (
-      <MeetingExitScreen
-        description={meetingRoom.exitState.description}
-        onReturnHome={() => navigate('/')}
-        onTryAgain={
-          meetingRoom.exitState.reason === 'room-full'
-            ? () => window.location.reload()
-            : null
-        }
-        title={meetingRoom.exitState.title}
-      />
-    );
-  }
-
-  const initializationTitle =
-    meetingRoom.authStatus === 'loading'
-      ? 'Preparing your meeting room...'
-      : meetingRoom.roomDataStatus === 'loading' || meetingRoom.roomDataStatus === 'idle'
-      ? 'Connecting live collaboration...'
-      : 'Restoring devices and room state...';
-  const initializationDescription =
-    meetingRoom.authStatus === 'loading'
-      ? 'Creating or restoring your signed meeting session so room APIs and host permissions are backed by the server before the live socket connects.'
-      : meetingRoom.roomDataStatus === 'loading' || meetingRoom.roomDataStatus === 'idle'
-        ? 'Fetching real room details, previous messages, participant state, and meeting history from the backend before the live socket joins.'
-        : 'Your persistent room data is ready. Restoring your pre-join device choices and preparing local media before live sync connects.';
   const recordingUploadStatus = useMemo(() => {
     if (meetingRoom.recordingPhase === 'uploading') {
       return {
@@ -248,300 +201,314 @@ function MeetingRoomPage() {
     return null;
   }, [meetingHistory.transcriptExportMessage, meetingHistory.transcriptExportStatus]);
 
+  async function handleCopyInvite() {
+    try {
+      await navigator.clipboard.writeText(meetingRoom.inviteLink);
+      meetingRoom.showStatusNotice('Link copied to clipboard.', 'success');
+      meetingRoom.appendSystemMessage('Invite link copied to the clipboard.');
+    } catch {
+      meetingRoom.showStatusNotice('Clipboard access was blocked. Copy the invite link manually.', 'warning');
+      meetingRoom.appendSystemMessage(
+        `Clipboard access was blocked. Share this link manually: ${meetingRoom.inviteLink}`,
+      );
+    }
+  }
+
+  function handleLeaveMeeting() {
+    meetingRoom.leaveMeeting();
+    navigate('/');
+  }
+
+  if (meetingRoom.exitState) {
+    return (
+      <MeetingExitScreen
+        description={meetingRoom.exitState.description}
+        onReturnHome={() => navigate('/')}
+        onTryAgain={
+          meetingRoom.exitState.reason === 'room-full'
+            ? () => window.location.reload()
+            : null
+        }
+        title={meetingRoom.exitState.title}
+      />
+    );
+  }
+
+  const initializationTitle =
+    meetingRoom.authStatus === 'loading'
+      ? 'Preparing your meeting room...'
+      : meetingRoom.roomDataStatus === 'loading' || meetingRoom.roomDataStatus === 'idle'
+      ? 'Connecting live collaboration...'
+      : 'Restoring devices and room state...';
+  const initializationDescription =
+    meetingRoom.authStatus === 'loading'
+      ? 'Creating or restoring your signed meeting session so room APIs and host permissions are backed by the server before the live socket connects.'
+      : meetingRoom.roomDataStatus === 'loading' || meetingRoom.roomDataStatus === 'idle'
+        ? 'Fetching real room details, previous messages, participant state, and meeting history from the backend before the live socket joins.'
+        : 'Your persistent room data is ready. Restoring your pre-join device choices and preparing local media before live sync connects.';
+  const isConnectionHealthy = meetingRoom.connectionTone === 'success';
+  const isAnyRecordingActive = meetingRoom.isRoomRecordingActive || meetingRoom.isRecording;
+  const hasBlockingMediaIssue =
+    meetingRoom.mediaBootstrapStatus === 'blocked' || meetingRoom.mediaBootstrapStatus === 'unsupported';
+
+  const hasDismissibleAlert =
+    (meetingRoom.authStatus === 'error' && Boolean(meetingRoom.authError)) ||
+    (meetingRoom.roomDataStatus === 'error' && Boolean(meetingRoom.roomDataError)) ||
+    hasBlockingMediaIssue;
+
+  function handleTogglePanel(tab) {
+    if (meetingRoom.isSidebarOpen && meetingRoom.activeSidebarTab === tab) {
+      meetingRoom.closeSidebar();
+      return;
+    }
+
+    meetingRoom.openSidebar(tab);
+  }
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[var(--meeting-bg)] text-[var(--meeting-text)]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(102,88,245,0.14),transparent_26%),radial-gradient(circle_at_82%_10%,rgba(96,165,250,0.16),transparent_23%),radial-gradient(circle_at_52%_100%,rgba(255,90,122,0.08),transparent_28%),linear-gradient(180deg,#f8f9fe_0%,#f5f4fa_44%,#f7f8fc_100%)]" />
-      <div className="pointer-events-none absolute -left-20 top-8 h-[16rem] w-[16rem] rounded-full bg-[#d9ddff]/60 blur-3xl sm:h-[22rem] sm:w-[22rem]" />
-      <div className="pointer-events-none absolute right-[-7rem] top-20 h-[14rem] w-[14rem] rounded-full bg-[#d6ecff]/75 blur-3xl sm:right-[-8rem] sm:top-24 sm:h-[20rem] sm:w-[20rem]" />
-      <div className="pointer-events-none absolute bottom-[-6rem] left-1/3 h-[13rem] w-[13rem] rounded-full bg-[#ffdce5]/55 blur-3xl sm:bottom-[-8rem] sm:h-[18rem] sm:w-[18rem]" />
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#202124] text-white">
       <AppLoader
         description={initializationDescription}
         isVisible={isRoomBootstrapping}
         showPreview
         title={initializationTitle}
       />
+      <MeetingStatusToast notice={meetingRoom.statusNotice} />
 
-      <div className="relative flex min-h-screen flex-col">
-        <MeetingStatusToast notice={meetingRoom.statusNotice} />
+      {/* Phone top bar */}
+      <header className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1 pt-[max(env(safe-area-inset-top),8px)] md:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-medium tracking-wide">{meetingRoom.roomId}</p>
+          <p className="flex items-center gap-1.5 text-xs text-white/70">
+            {isAnyRecordingActive ? (
+              <span className="inline-flex items-center gap-1 text-[#f28b82]">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ea4335]" />
+                REC
+              </span>
+            ) : null}
+            {meetingRoom.elapsedTimeLabel}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => handleTogglePanel('participants')}
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
+            aria-label={`People (${meetingRoom.participants.length})`}
+          >
+            <Users className="h-5 w-5" />
+            <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-[#3c4043] px-1 text-center text-[10px] font-bold leading-[18px]">
+              {meetingRoom.participants.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTogglePanel('chat')}
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
+            aria-label="Chat"
+          >
+            <MessageSquare className="h-5 w-5" />
+            {meetingRoom.unreadChatCount > 0 ? (
+              <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-[#8b80ff] px-1 text-center text-[10px] font-bold leading-[18px]">
+                {meetingRoom.unreadChatCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      </header>
 
-        <MeetingTopBar
-          captionsEnabled={captions.captionsEnabled}
-          captionsRuntimeStatus={captions.captionsRuntimeStatus}
-          connectionLabel={meetingRoom.connectionLabel}
-          connectionTone={meetingRoom.connectionTone}
-          currentRole={meetingRoom.currentRole}
-          hasRecordingReady={meetingRoom.isRecordingReady}
-          hasUploadedRecording={meetingRoom.hasUploadedRecording}
-          isHost={meetingRoom.isHost}
-          isRoomLocked={meetingRoom.roomSettings?.isLocked ?? false}
-          isRoomRecordingActive={meetingRoom.isRoomRecordingActive}
-          isRecording={meetingRoom.isRecording}
-          meetingDuration={meetingRoom.elapsedTimeLabel}
-          onCameraOffAllParticipants={meetingRoom.cameraOffAllParticipants}
-          onCopyInvite={handleCopyInvite}
-          onDownloadRecording={meetingRoom.downloadRecording}
-          onDownloadUploadedRecording={meetingRoom.downloadUploadedRecording}
-          onMuteAllParticipants={meetingRoom.muteAllParticipants}
-          onOpenRecap={() => navigate(buildMeetingRecapPath(meetingRoom.roomId))}
-          onOpenSidebar={meetingRoom.openSidebar}
-          onToggleCaptions={captions.toggleCaptions}
-          onToggleRecording={meetingRoom.toggleRecording}
-          participantCount={meetingRoom.participants.length}
-          presenterLabel={meetingRoom.presenterLabel}
-          recordingStatus={meetingRoom.recordingStatus}
-          recordingTimeLabel={meetingRoom.recordingTimeLabel}
-          roomQualitySummary={meetingDiagnostics.roomQualitySummary}
-          roomId={meetingRoom.roomId}
-          spotlightLabel={meetingRoom.spotlightLabel}
-          transcriptStatus={meetingHistory.transcriptStatus}
-          unreadChatCount={meetingRoom.unreadChatCount}
-          waitingCount={meetingRoom.waitingParticipants.length}
-          waitingRoomEnabled={meetingRoom.roomSettings?.waitingRoomEnabled ?? false}
-        />
-
-        <div className="mx-auto flex w-full max-w-[1580px] flex-1 flex-col gap-2.5 px-2 pb-24 pt-2.5 sm:gap-4 sm:px-5 sm:pb-32 sm:pt-5 lg:px-6">
-          {meetingRoom.authStatus === 'error' && meetingRoom.authError ? (
-            <PermissionGate
-              title="Unable to authenticate this meeting session"
-              description={meetingRoom.authError}
-              tone="error"
-            />
-          ) : null}
-
-          {meetingRoom.roomDataStatus === 'error' && meetingRoom.roomDataError ? (
-            <PermissionGate
-              title="Unable to load meeting room data"
-              description={meetingRoom.roomDataError}
-              tone="error"
-            />
-          ) : null}
-
-          <div className="sm:hidden rounded-[20px] border border-[var(--meeting-border)] bg-white/88 shadow-[0_10px_28px_rgba(20,36,89,0.08)] backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={() => setIsMobileTransportExpanded((currentState) => !currentState)}
-              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
-              aria-expanded={isMobileTransportExpanded}
-            >
-              <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#7b84a4]">
-                  Transport
-                </p>
-                <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--meeting-text)]">
-                  {meetingRoom.connectionLabel}
-                </p>
-              </div>
-              <div className="inline-flex items-center gap-1.5">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
-                    meetingRoom.connectionTone === 'success'
-                      ? 'border-[#cdebdc] bg-[#ebfaf3] text-[#15865c]'
-                      : meetingRoom.connectionTone === 'warning'
-                        ? 'border-[#ffe1c9] bg-[#fff5eb] text-[#c76b1a]'
-                        : meetingRoom.connectionTone === 'error'
-                          ? 'border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71]'
-                          : 'border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1]'
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      meetingRoom.connectionTone === 'success'
-                        ? 'bg-[var(--meeting-success)]'
-                        : meetingRoom.connectionTone === 'warning'
-                          ? 'bg-[#f59e0b]'
-                          : meetingRoom.connectionTone === 'error'
-                            ? 'bg-[var(--meeting-danger)]'
-                            : 'bg-[var(--meeting-accent)]'
-                    }`}
-                  />
-                  Live
-                </span>
-                <ChevronDown className={`h-4 w-4 text-[#7b84a4] transition ${isMobileTransportExpanded ? 'rotate-180' : ''}`} />
-              </div>
-            </button>
-
-            {isMobileTransportExpanded ? (
-              <div className="border-t border-[var(--meeting-border)] px-3 py-2.5">
-                <p className="text-xs leading-6 text-[var(--meeting-muted)]">
-                  {meetingRoom.connectionSummary}
-                </p>
-              </div>
+      <main className="flex min-h-0 flex-1 gap-3 px-2 pt-1 md:px-4 md:pt-4">
+        <section className="relative min-h-0 min-w-0 flex-1">
+          {/* Status chips (top-left, tablet/desktop) */}
+          <div className="pointer-events-none absolute left-3 top-3 z-20 hidden items-center gap-2 md:flex">
+            {isAnyRecordingActive ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium backdrop-blur-sm">
+                <Radio className="h-3.5 w-3.5 text-[#f28b82]" />
+                Recording
+                {meetingRoom.isRecording ? ` · ${meetingRoom.recordingTimeLabel}` : ''}
+              </span>
             ) : null}
           </div>
 
-          <div className="hidden sm:flex sm:flex-col sm:gap-3 sm:rounded-[28px] sm:border sm:border-[var(--meeting-border)] sm:bg-white/85 sm:px-5 sm:py-4 sm:shadow-[0_10px_30px_rgba(20,36,89,0.08)] sm:backdrop-blur-xl sm:flex-row sm:items-start sm:justify-between">
-            <div className="max-w-3xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7b84a4] sm:text-[11px] sm:tracking-[0.22em]">
-                Transport status
-              </p>
-              <p className="mt-2 text-sm leading-6 text-[var(--meeting-text)] sm:leading-7">
-                {meetingRoom.connectionSummary}
-              </p>
-            </div>
-
-            <span
-              className={`inline-flex items-center gap-2 self-start rounded-full border px-3 py-1.5 text-[11px] font-semibold sm:px-3.5 sm:py-2 sm:text-xs ${
-                meetingRoom.connectionTone === 'success'
-                  ? 'border-[#cdebdc] bg-[#ebfaf3] text-[#15865c]'
-                  : meetingRoom.connectionTone === 'warning'
-                    ? 'border-[#ffe1c9] bg-[#fff5eb] text-[#c76b1a]'
-                    : meetingRoom.connectionTone === 'error'
-                      ? 'border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71]'
-                      : 'border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1]'
-              }`}
-            >
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  meetingRoom.connectionTone === 'success'
-                    ? 'bg-[var(--meeting-success)]'
-                    : meetingRoom.connectionTone === 'warning'
-                      ? 'bg-[#f59e0b]'
-                      : meetingRoom.connectionTone === 'error'
-                        ? 'bg-[var(--meeting-danger)]'
-                        : 'bg-[var(--meeting-accent)]'
-                }`}
+          {/* Alerts (top-center) */}
+          <div className="absolute inset-x-0 top-2 z-30 mx-auto flex w-[min(100%-1rem,560px)] flex-col gap-2">
+            {!isConnectionHealthy && !isRoomBootstrapping ? (
+              <div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[#3c4043] px-4 py-2 text-sm shadow-lg">
+                <WifiOff className="h-4 w-4 text-[#fdd663]" />
+                {meetingRoom.connectionLabel}
+              </div>
+            ) : null}
+            {hasDismissibleAlert && !areAlertsDismissed ? (
+              <div className="relative flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAreAlertsDismissed(true)}
+                  className="absolute -right-1 -top-1 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#3c4043] text-white shadow-lg hover:bg-[#4a4e51]"
+                  aria-label="Dismiss alerts"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+            {meetingRoom.authStatus === 'error' && meetingRoom.authError ? (
+              <PermissionGate
+                title="Unable to authenticate this meeting session"
+                description={meetingRoom.authError}
+                tone="error"
               />
-              {meetingRoom.connectionLabel}
-            </span>
+            ) : null}
+            {meetingRoom.roomDataStatus === 'error' && meetingRoom.roomDataError ? (
+              <PermissionGate
+                title="Unable to load meeting room data"
+                description={meetingRoom.roomDataError}
+                tone="error"
+              />
+            ) : null}
+            {hasBlockingMediaIssue ? (
+              <PermissionGate
+                title={
+                  meetingRoom.mediaBootstrapStatus === 'blocked'
+                    ? 'Camera or microphone permission blocked'
+                    : 'Media devices are unavailable'
+                }
+                description={meetingRoom.mediaError}
+                tone={meetingRoom.mediaBootstrapStatus === 'blocked' ? 'warning' : 'error'}
+              />
+            ) : null}
+              </div>
+            ) : null}
+            <RecordingConsentBanner isVisible={meetingRoom.isRoomRecordingActive} />
           </div>
 
-          {meetingRoom.mediaBootstrapStatus === 'blocked' || meetingRoom.mediaBootstrapStatus === 'unsupported' ? (
-            <PermissionGate
-              title={
-                meetingRoom.mediaBootstrapStatus === 'blocked'
-                  ? 'Camera or microphone permission blocked'
-                  : 'Media devices are unavailable'
-              }
-              description={meetingRoom.mediaError}
-              tone={meetingRoom.mediaBootstrapStatus === 'blocked' ? 'warning' : 'error'}
-            />
-          ) : null}
-
-          <RecordingConsentBanner isVisible={meetingRoom.isRoomRecordingActive} />
-
-          <div className="flex flex-1 flex-col gap-3 xl:flex-row xl:gap-4">
-            <section className="min-w-0 flex-1">
-              {shouldShowStageSkeleton ? (
-                <MeetingStageSkeleton />
-              ) : (
-                <MeetingStageLayout
-                  activeSpeakerUserId={meetingRoom.activeSpeakerUserId}
-                  captionSegments={captions.activeCaptionSegments}
-                  hasRecordingReady={meetingRoom.isRecordingReady}
-                  isRecordingLocal={meetingRoom.isRecording}
-                  layoutMode={meetingRoom.layoutMode}
-                  participants={participantsWithQuality}
-                  localVideoRef={meetingRoom.localVideoRef}
-                  onPinParticipant={meetingRoom.togglePinnedParticipant}
-                  pinnedUserId={meetingRoom.pinnedUserId}
-                  presenterUserId={meetingRoom.presenterUserId}
-                  spotlightUserId={meetingRoom.spotlightUserId}
-                />
-              )}
-            </section>
-
-            <MeetingSidebar
-              activeTab={meetingRoom.activeSidebarTab}
-              adminActionNames={meetingRoom.adminActionNames}
-              connectionLabel={meetingRoom.connectionLabel}
-              currentUserId={meetingRoom.localParticipant?.userId}
-              draftMessage={meetingRoom.draftMessage}
-              hasRecordingReady={meetingRoom.isRecordingReady}
-              isHost={meetingRoom.isHost}
-              isAdminActionPending={meetingRoom.isAdminActionPending}
-              isModerator={meetingRoom.isModerator}
-              isOpen={meetingRoom.isSidebarOpen}
-              isRoomRecordingActive={meetingRoom.isRoomRecordingActive}
+          {shouldShowStageSkeleton ? (
+            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#3c4043]/60">
+              <div className="flex flex-col items-center gap-3 text-white/70">
+                <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-[#8b80ff]" />
+                <p className="text-sm">Joining the call…</p>
+              </div>
+            </div>
+          ) : (
+            <MeetingStageLayout
+              activeSpeakerUserId={meetingRoom.activeSpeakerUserId}
+              captionSegments={captions.activeCaptionSegments}
               isRecordingLocal={meetingRoom.isRecording}
-              meetingEvents={meetingRoom.meetingEvents}
-              meetingSummary={meetingHistory.meetingSummary}
-              messages={meetingRoom.messages}
-              onAdmitParticipant={meetingRoom.admitParticipant}
-              onClearSpotlight={meetingRoom.clearSpotlight}
-              onCameraOffAllParticipants={meetingRoom.cameraOffAllParticipants}
-              onChangeTab={meetingRoom.setActiveSidebarTab}
-              onClose={meetingRoom.closeSidebar}
-              onDenyParticipant={meetingRoom.denyParticipant}
-              onDraftChange={meetingRoom.setDraftMessage}
-              onKickParticipant={meetingRoom.kickParticipant}
-              onLowerAllHands={meetingRoom.lowerAllHands}
-              onLowerParticipantHand={meetingRoom.lowerParticipantHand}
-              onMakeCohost={meetingRoom.makeCohost}
-              onMuteAllParticipants={meetingRoom.muteAllParticipants}
-              onMuteParticipant={meetingRoom.muteParticipant}
-              onRemoveCohost={meetingRoom.removeCohost}
-              onSendMessage={meetingRoom.sendMessage}
-              onSpotlightParticipant={meetingRoom.spotlightParticipant}
-              onStartRoomRecording={meetingRoom.startRoomRecording}
-              onStopRoomRecording={meetingRoom.stopRoomRecording}
-              onDownloadTranscript={meetingHistory.downloadTranscript}
-              onTurnOffParticipantCamera={meetingRoom.cameraOffParticipant}
-              onUpdateRoomPermission={meetingRoom.updateRoomPermission}
-              panelLoadingByTab={panelLoadingByTab}
+              layoutMode={meetingRoom.layoutMode}
+              localVideoRef={meetingRoom.localVideoRef}
+              onPinParticipant={meetingRoom.togglePinnedParticipant}
               participants={participantsWithQuality}
-              qualitySamples={meetingDiagnostics.qualitySamples}
-              recordings={meetingRoom.recordings}
-              roomQualitySummary={meetingDiagnostics.roomQualitySummary}
-              roomSettings={meetingRoom.roomSettings}
+              pinnedUserId={meetingRoom.pinnedUserId}
+              presenterUserId={meetingRoom.presenterUserId}
               spotlightUserId={meetingRoom.spotlightUserId}
-              transcriptExportStatus={meetingHistory.transcriptExportStatus}
-              transcriptSegments={meetingHistory.transcriptSegments}
-              transcriptMessage={meetingHistory.transcriptMessage}
-              transcriptStatus={meetingHistory.transcriptStatus}
-              unreadChatCount={meetingRoom.unreadChatCount}
-              waitingParticipants={meetingRoom.waitingParticipants}
             />
-          </div>
-        </div>
+          )}
+        </section>
 
-        <MeetingControlBar
-          activeRoomRecording={meetingRoom.isRoomRecordingActive}
-          captionsEnabled={captions.captionsEnabled}
-          captionsRuntimeStatus={captions.captionsRuntimeStatus}
+        <MeetingSidebar
+          activeTab={meetingRoom.activeSidebarTab}
+          adminActionNames={meetingRoom.adminActionNames}
+          connectionLabel={meetingRoom.connectionLabel}
+          currentUserId={meetingRoom.localParticipant?.userId}
+          draftMessage={meetingRoom.draftMessage}
           hasRecordingReady={meetingRoom.isRecordingReady}
-          hasUploadedRecording={meetingRoom.hasUploadedRecording}
-          isCameraEnabled={meetingRoom.isLocalCameraEnabled}
-          isHandRaised={Boolean(meetingRoom.localParticipant?.handRaised)}
-          isMicEnabled={meetingRoom.isLocalMicrophoneEnabled}
+          isHost={meetingRoom.isHost}
+          isAdminActionPending={meetingRoom.isAdminActionPending}
           isModerator={meetingRoom.isModerator}
-          isRecording={meetingRoom.isRecording}
-          isScreenShareTransitioning={meetingRoom.isScreenShareTransitioning}
-          isScreenShareSupported={meetingRoom.isScreenShareSupported}
-          isScreenSharing={meetingRoom.isScreenSharing}
-          layoutMode={meetingRoom.layoutMode}
-          onCycleLayout={meetingRoom.cycleLayoutMode}
-          onLeaveMeeting={handleLeaveMeeting}
-          onOpenSidebar={meetingRoom.openSidebar}
-          onToggleCamera={meetingRoom.toggleCamera}
-          onToggleCaptions={captions.toggleCaptions}
-          onDownloadRecording={meetingRoom.downloadRecording}
-          onDownloadUploadedRecording={meetingRoom.downloadUploadedRecording}
-          onToggleMicrophone={meetingRoom.toggleMicrophone}
-          onToggleRaiseHand={meetingRoom.toggleRaiseHand}
-          onToggleRecording={meetingRoom.toggleRecording}
-          onToggleRoomRecording={
-            meetingRoom.isRoomRecordingActive
-              ? meetingRoom.stopRoomRecording
-              : meetingRoom.startRoomRecording
-          }
-          onToggleScreenShare={meetingRoom.toggleScreenShare}
+          isOpen={meetingRoom.isSidebarOpen}
+          isRoomRecordingActive={meetingRoom.isRoomRecordingActive}
+          isRecordingLocal={meetingRoom.isRecording}
+          meetingEvents={meetingRoom.meetingEvents}
+          meetingSummary={meetingHistory.meetingSummary}
+          messages={meetingRoom.messages}
+          onAdmitParticipant={meetingRoom.admitParticipant}
+          onClearSpotlight={meetingRoom.clearSpotlight}
+          onCameraOffAllParticipants={meetingRoom.cameraOffAllParticipants}
+          onChangeTab={meetingRoom.setActiveSidebarTab}
+          onClose={meetingRoom.closeSidebar}
+          onDenyParticipant={meetingRoom.denyParticipant}
+          onDraftChange={meetingRoom.setDraftMessage}
+          onKickParticipant={meetingRoom.kickParticipant}
+          onLowerAllHands={meetingRoom.lowerAllHands}
+          onLowerParticipantHand={meetingRoom.lowerParticipantHand}
+          onMakeCohost={meetingRoom.makeCohost}
+          onMuteAllParticipants={meetingRoom.muteAllParticipants}
+          onMuteParticipant={meetingRoom.muteParticipant}
+          onRemoveCohost={meetingRoom.removeCohost}
+          onSendMessage={meetingRoom.sendMessage}
+          onSpotlightParticipant={meetingRoom.spotlightParticipant}
+          onStartRoomRecording={meetingRoom.startRoomRecording}
+          onStopRoomRecording={meetingRoom.stopRoomRecording}
+          onDownloadTranscript={meetingHistory.downloadTranscript}
+          onTurnOffParticipantCamera={meetingRoom.cameraOffParticipant}
+          onUpdateRoomPermission={meetingRoom.updateRoomPermission}
+          panelLoadingByTab={panelLoadingByTab}
+          participants={participantsWithQuality}
+          qualitySamples={meetingDiagnostics.qualitySamples}
+          recordings={meetingRoom.recordings}
+          roomQualitySummary={meetingDiagnostics.roomQualitySummary}
+          roomSettings={meetingRoom.roomSettings}
+          spotlightUserId={meetingRoom.spotlightUserId}
+          transcriptExportStatus={meetingHistory.transcriptExportStatus}
+          transcriptSegments={meetingHistory.transcriptSegments}
+          transcriptMessage={meetingHistory.transcriptMessage}
+          transcriptStatus={meetingHistory.transcriptStatus}
           unreadChatCount={meetingRoom.unreadChatCount}
+          waitingParticipants={meetingRoom.waitingParticipants}
         />
-        <UploadStatusCard
-          description={recordingUploadStatus?.description ?? ''}
-          isVisible={Boolean(recordingUploadStatus)}
-          offsetClassName={transcriptExportStatus ? 'bottom-[8.7rem] right-2 sm:bottom-[11.8rem] sm:right-4' : 'bottom-[6.8rem] right-2 sm:bottom-[8.8rem] sm:right-4'}
-          state={recordingUploadStatus?.state ?? 'idle'}
-          title={recordingUploadStatus?.title ?? ''}
-        />
-        <UploadStatusCard
-          description={transcriptExportStatus?.description ?? ''}
-          isVisible={Boolean(transcriptExportStatus)}
-          offsetClassName="bottom-[11.2rem] right-2 sm:bottom-[15rem] sm:right-4"
-          state={transcriptExportStatus?.state ?? 'idle'}
-          title={transcriptExportStatus?.title ?? ''}
-        />
-      </div>
+      </main>
+
+      <MeetingControlBar
+        activeRoomRecording={meetingRoom.isRoomRecordingActive}
+        activeSidebarTab={meetingRoom.activeSidebarTab}
+        captionsEnabled={captions.captionsEnabled}
+        captionsRuntimeStatus={captions.captionsRuntimeStatus}
+        hasRecordingReady={meetingRoom.isRecordingReady}
+        hasUploadedRecording={meetingRoom.hasUploadedRecording}
+        isCameraEnabled={meetingRoom.isLocalCameraEnabled}
+        isHandRaised={Boolean(meetingRoom.localParticipant?.handRaised)}
+        isMicEnabled={meetingRoom.isLocalMicrophoneEnabled}
+        isModerator={meetingRoom.isModerator}
+        isRecording={meetingRoom.isRecording}
+        isScreenShareSupported={meetingRoom.isScreenShareSupported}
+        isScreenShareTransitioning={meetingRoom.isScreenShareTransitioning}
+        isScreenSharing={meetingRoom.isScreenSharing}
+        isSidebarOpen={meetingRoom.isSidebarOpen}
+        layoutMode={meetingRoom.layoutMode}
+        onCameraOffAllParticipants={meetingRoom.cameraOffAllParticipants}
+        onCopyInvite={handleCopyInvite}
+        onCycleLayout={meetingRoom.cycleLayoutMode}
+        onDownloadRecording={meetingRoom.downloadRecording}
+        onDownloadUploadedRecording={meetingRoom.downloadUploadedRecording}
+        onLeaveMeeting={handleLeaveMeeting}
+        onMuteAllParticipants={meetingRoom.muteAllParticipants}
+        onOpenRecap={() => navigate(buildMeetingRecapPath(meetingRoom.roomId))}
+        onTogglePanel={handleTogglePanel}
+        onToggleCamera={meetingRoom.toggleCamera}
+        onToggleCaptions={captions.toggleCaptions}
+        onToggleMicrophone={meetingRoom.toggleMicrophone}
+        onToggleRaiseHand={meetingRoom.toggleRaiseHand}
+        onToggleRecording={meetingRoom.toggleRecording}
+        onToggleRoomRecording={
+          meetingRoom.isRoomRecordingActive ? meetingRoom.stopRoomRecording : meetingRoom.startRoomRecording
+        }
+        onToggleScreenShare={meetingRoom.toggleScreenShare}
+        participantCount={meetingRoom.participants.length}
+        roomId={meetingRoom.roomId}
+        unreadChatCount={meetingRoom.unreadChatCount}
+        waitingCount={meetingRoom.waitingParticipants.length}
+      />
+
+      <UploadStatusCard
+        description={recordingUploadStatus?.description ?? ''}
+        isVisible={Boolean(recordingUploadStatus)}
+        offsetClassName={transcriptExportStatus ? 'bottom-[13rem] right-3' : 'bottom-24 right-3'}
+        state={recordingUploadStatus?.state ?? 'idle'}
+        title={recordingUploadStatus?.title ?? ''}
+      />
+      <UploadStatusCard
+        description={transcriptExportStatus?.description ?? ''}
+        isVisible={Boolean(transcriptExportStatus)}
+        offsetClassName="bottom-24 right-3"
+        state={transcriptExportStatus?.state ?? 'idle'}
+        title={transcriptExportStatus?.title ?? ''}
+      />
     </div>
   );
 }

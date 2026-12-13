@@ -1,49 +1,31 @@
-import { memo, useEffect, useRef } from 'react';
-import { Download, Hand, Mic, MicOff, Pin, Radio, Shield, Video, VideoOff } from 'lucide-react';
-import QualityIndicator from './QualityIndicator';
+import { memo, useCallback, useEffect, useRef } from 'react';
+import { Hand, MicOff, MonitorUp, Pin, PinOff, Radio, Shield } from 'lucide-react';
 import { createInitials } from '../utils/meetingRoom';
 
-function StatusBadge({ icon: Icon, label, toneClassName }) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-semibold shadow-[0_8px_20px_rgba(20,36,89,0.08)] backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px] ${toneClassName}`}
-    >
-      <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-      {label}
-    </span>
-  );
-}
+const AVATAR_COLORS = [
+  '#6658f5',
+  '#1a73e8',
+  '#0b8043',
+  '#e37400',
+  '#9334e6',
+  '#12858a',
+  '#b06000',
+  '#3949ab',
+];
 
-function ParticipantStatusIcon({
-  disabledIcon: DisabledIcon,
-  enabled,
-  enabledIcon: EnabledIcon,
-  compact = false,
-}) {
-  const wrapperClassName = compact
-    ? 'inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] shadow-[0_8px_20px_rgba(20,36,89,0.08)] sm:h-11 sm:w-11 sm:rounded-full'
-    : 'inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] sm:h-11 sm:w-11 sm:rounded-full';
-  const iconClassName = compact
-    ? 'h-3 w-3 sm:h-4.5 sm:w-4.5'
-    : 'h-3.5 w-3.5 sm:h-4.5 sm:w-4.5';
+function pickAvatarColor(seed) {
+  const text = String(seed ?? '');
+  let hash = 0;
 
-  return (
-    <span className={wrapperClassName}>
-      {enabled ? (
-        <EnabledIcon className={`${iconClassName} text-[var(--meeting-text)]`} />
-      ) : (
-        <DisabledIcon className={`${iconClassName} text-[var(--meeting-danger)]`} />
-      )}
-    </span>
-  );
+  for (let index = 0; index < text.length; index += 1) {
+    hash = (hash * 31 + text.charCodeAt(index)) | 0;
+  }
+
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
 function setMediaElementStream(element, stream) {
-  if (!element) {
-    return;
-  }
-
-  if (element.srcObject !== stream) {
+  if (element && element.srcObject !== stream) {
     element.srcObject = stream;
   }
 }
@@ -57,22 +39,10 @@ function areCaptionLinesEqual(previousLines = [], nextLines = []) {
     return false;
   }
 
-  for (let lineIndex = 0; lineIndex < previousLines.length; lineIndex += 1) {
-    const previousLine = previousLines[lineIndex];
+  return previousLines.every((previousLine, lineIndex) => {
     const nextLine = nextLines[lineIndex];
-
-    if (
-      previousLine?.id !== nextLine?.id ||
-      previousLine?.content !== nextLine?.content ||
-      previousLine?.speakerUserId !== nextLine?.speakerUserId ||
-      previousLine?.speakerLabel !== nextLine?.speakerLabel ||
-      previousLine?.speakerUserName !== nextLine?.speakerUserName
-    ) {
-      return false;
-    }
-  }
-
-  return true;
+    return previousLine?.id === nextLine?.id && previousLine?.content === nextLine?.content;
+  });
 }
 
 function areParticipantDisplayPropsEqual(previousParticipant, nextParticipant) {
@@ -89,36 +59,32 @@ function areParticipantDisplayPropsEqual(previousParticipant, nextParticipant) {
     previousParticipant.userName === nextParticipant.userName &&
     previousParticipant.isLocal === nextParticipant.isLocal &&
     previousParticipant.isHost === nextParticipant.isHost &&
-    previousParticipant.role === nextParticipant.role &&
-    previousParticipant.roleLabel === nextParticipant.roleLabel &&
     previousParticipant.audioEnabled === nextParticipant.audioEnabled &&
     previousParticipant.videoEnabled === nextParticipant.videoEnabled &&
     previousParticipant.handRaised === nextParticipant.handRaised &&
-    previousParticipant.handRaisedAt === nextParticipant.handRaisedAt &&
     previousParticipant.isPresenting === nextParticipant.isPresenting &&
-    previousParticipant.accentClassName === nextParticipant.accentClassName &&
     previousParticipant.mediaStream === nextParticipant.mediaStream &&
-    previousParticipant.presentationStream === nextParticipant.presentationStream &&
-    previousParticipant.qualitySample?.qualityLabel ===
-      nextParticipant.qualitySample?.qualityLabel
+    previousParticipant.presentationStream === nextParticipant.presentationStream
   );
 }
 
+/**
+ * One video tile. It always fills its parent box; the parent decides the size.
+ * variant: 'grid' | 'stage' | 'strip' | 'pip'
+ */
 function ParticipantVideoCard({
   captionLines = [],
-  hasRecordingReady,
-  isRecordingLocal,
   isActiveSpeaker = false,
   isPinned = false,
   isPresenting = false,
+  isRecordingLocal = false,
   isSpotlighted = false,
-  isStageCard = false,
+  localVideoRef = null,
   mediaOverrideStream = null,
   onPinParticipant = null,
   participant,
-  localVideoRef,
-  mobileLayout = 'default',
   showPinButton = false,
+  variant = 'grid',
 }) {
   const remoteVideoRef = useRef(null);
   const remoteAudioRef = useRef(null);
@@ -134,36 +100,31 @@ function ParticipantVideoCard({
     hasRemoteMedia &&
     (participant.videoEnabled || isPresenting) &&
     displayStream.getVideoTracks().length > 0;
-  const displayName = participant.isLocal
-    ? `${participant.userName} (You)`
-    : participant.userName;
+  const isSmall = variant === 'strip' || variant === 'pip';
+  const displayName = participant.isLocal ? 'You' : participant.userName;
   const latestCaptionText = captionLines[captionLines.length - 1]?.content?.trim() ?? '';
-  const mediaAspectClassName = isStageCard
-    ? 'aspect-[4/3]'
-    : mobileLayout === 'hero'
-      ? 'aspect-[16/9] min-[390px]:aspect-[16/10] sm:aspect-[4/3]'
-      : mobileLayout === 'pair'
-        ? 'aspect-[16/10] min-[360px]:aspect-[4/5] sm:aspect-[4/3]'
-        : mobileLayout === 'compact'
-          ? 'aspect-[1/1] sm:aspect-[4/3]'
-          : 'aspect-[16/10] sm:aspect-[4/3]';
-  const fallbackMinHeightClassName = isStageCard
-    ? 'min-h-[190px] sm:min-h-[240px]'
-    : mobileLayout === 'hero'
-      ? 'min-h-[180px] min-[390px]:min-h-[195px] sm:min-h-[220px]'
-      : mobileLayout === 'pair'
-        ? 'min-h-[150px] min-[360px]:min-h-[162px] sm:min-h-[210px]'
-        : mobileLayout === 'compact'
-          ? 'min-h-[132px] sm:min-h-[200px]'
-          : 'min-h-[150px] sm:min-h-[220px]';
-  const articlePaddingClassName = isStageCard
-    ? 'p-2.5 sm:p-3.5'
-    : mobileLayout === 'compact'
-      ? 'p-1.5 sm:p-3'
-      : mobileLayout === 'pair'
-        ? 'p-1.5 sm:p-3'
-        : 'p-2 sm:p-3';
-  const isCompactMobileCard = !isStageCard && mobileLayout === 'compact';
+  const videoFitClassName = isPresenting ? 'object-contain bg-black' : 'object-cover';
+
+  // The local <video> can remount when the layout changes (grid -> stage -> pip).
+  // Carry the camera stream over from the previous element so self-view never goes blank.
+  const attachLocalVideo = useCallback(
+    (element) => {
+      if (!localVideoRef || !element) {
+        return;
+      }
+
+      const previousElement = localVideoRef.current;
+
+      if (previousElement && previousElement !== element && previousElement.srcObject) {
+        element.srcObject = previousElement.srcObject;
+      } else if (!element.srcObject && participant.mediaStream) {
+        element.srcObject = participant.mediaStream;
+      }
+
+      localVideoRef.current = element;
+    },
+    [localVideoRef, participant.mediaStream],
+  );
 
   useEffect(() => {
     if (participant.isLocal) {
@@ -181,17 +142,15 @@ function ParticipantVideoCard({
       return;
     }
 
-    [remoteVideoRef.current, remoteAudioRef.current]
-      .filter(Boolean)
-      .forEach((element) => {
-        const playResult = element.play?.();
+    [remoteVideoRef.current, remoteAudioRef.current].filter(Boolean).forEach((element) => {
+      const playResult = element.play?.();
 
-        if (playResult && typeof playResult.catch === 'function') {
-          playResult.catch(() => {
-            // Browser autoplay policies can block this; user interaction restores playback.
-          });
-        }
-      });
+      if (playResult && typeof playResult.catch === 'function') {
+        playResult.catch(() => {
+          // Autoplay can be blocked until the user interacts with the page.
+        });
+      }
+    });
   }, [
     displayStream,
     hasLocalPresentationVideo,
@@ -201,180 +160,151 @@ function ParticipantVideoCard({
     participant.isLocal,
   ]);
 
+  const avatarSizeClassName =
+    variant === 'pip' || variant === 'strip'
+      ? 'h-12 w-12 text-lg'
+      : 'h-20 w-20 text-3xl sm:h-24 sm:w-24 sm:text-4xl';
+
   return (
     <article
-      className={`group overflow-hidden rounded-[20px] border bg-white shadow-[0_12px_30px_rgba(20,36,89,0.09)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_52px_rgba(20,36,89,0.14)] sm:rounded-[32px] ${articlePaddingClassName} ${
-        isActiveSpeaker
-          ? 'border-[#b7f0cb] shadow-[0_20px_44px_rgba(21,134,92,0.16)]'
-          : isPresenting || isSpotlighted || isPinned || isStageCard
-            ? 'border-[#d9dcff] shadow-[0_18px_40px_rgba(90,76,241,0.12)]'
-            : 'border-[var(--meeting-border)]'
-      }`}
+      className={`group relative h-full w-full overflow-hidden bg-[#3c4043] text-white ${
+        isSmall ? 'rounded-xl' : 'rounded-2xl'
+      } ${isActiveSpeaker ? 'ring-[3px] ring-inset ring-[#8b80ff]' : ''}`}
     >
-      <div className="relative overflow-hidden rounded-[16px] border border-[#edf0fa] bg-[var(--meeting-surface-tint)] sm:rounded-[26px]">
-        {hasLocalPresentationVideo ? (
-          <video
-            ref={localOverrideVideoRef}
-            autoPlay
-            playsInline
-            muted
-            className={`${mediaAspectClassName} w-full bg-[#dfe6fb] object-cover`}
-          />
-        ) : hasLocalVideo ? (
-          <video
-            ref={localVideoRef}
-            autoPlay
-            playsInline
-            muted
-            className={`${mediaAspectClassName} w-full bg-[#dfe6fb] object-cover`}
-          />
-        ) : hasRemoteVideo ? (
-          <>
-            <video
-              ref={remoteVideoRef}
-              autoPlay
-              playsInline
-              muted
-              className={`${mediaAspectClassName} w-full bg-[#dfe6fb] object-cover`}
-            />
-            <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
-          </>
-        ) : (
+      {hasLocalPresentationVideo ? (
+        <video
+          ref={localOverrideVideoRef}
+          autoPlay
+          playsInline
+          muted
+          className="absolute inset-0 h-full w-full bg-black object-contain"
+        />
+      ) : hasLocalVideo ? (
+        <video
+          ref={attachLocalVideo}
+          autoPlay
+          playsInline
+          muted
+          className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
+        />
+      ) : hasRemoteVideo ? (
+        <video
+          ref={remoteVideoRef}
+          autoPlay
+          playsInline
+          muted
+          className={`absolute inset-0 h-full w-full ${videoFitClassName}`}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center">
           <div
-            className={`relative flex ${mediaAspectClassName} ${fallbackMinHeightClassName} items-center justify-center overflow-hidden bg-gradient-to-br ${participant.accentClassName}`}
+            className={`flex items-center justify-center rounded-full font-medium text-white ${avatarSizeClassName} ${
+              isActiveSpeaker ? 'animate-[pulse_1.6s_ease-in-out_infinite]' : ''
+            }`}
+            style={{ backgroundColor: pickAvatarColor(participant.userId) }}
           >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.78),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.02))]" />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/75 bg-white/72 text-xl font-bold tracking-[0.08em] text-[var(--meeting-text)] shadow-[0_18px_40px_rgba(20,36,89,0.10)] backdrop-blur-sm sm:h-24 sm:w-24 sm:text-3xl">
-              {createInitials(participant.userName)}
-            </div>
-            <p className="absolute bottom-2 left-2 right-2 rounded-xl border border-white/70 bg-white/82 px-2.5 py-1 text-center text-[10px] font-semibold leading-4 text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] backdrop-blur-sm sm:bottom-4 sm:left-4 sm:right-4 sm:rounded-full sm:px-4 sm:py-2 sm:text-xs sm:leading-5">
-              {(participant.videoEnabled || isPresenting)
-                ? hasRemoteMedia
-                  ? isPresenting
-                    ? 'Screen share is live for this participant.'
-                    : 'Remote camera stream is connected.'
-                  : 'Connecting remote media stream...'
-                : isPresenting
-                  ? 'Preparing the shared screen feed...'
-                  : 'Camera is off'}
-            </p>
-            {!hasRemoteVideo && hasRemoteMedia ? (
-              <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
-            ) : null}
+            {createInitials(participant.userName) || '?'}
           </div>
-        )}
-
-        {latestCaptionText ? (
-          <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 w-full max-w-[84%] -translate-x-1/2 rounded-xl bg-black/72 px-2.5 py-1.5 text-center text-[10px] font-medium leading-4 text-white shadow-[0_20px_40px_rgba(0,0,0,0.28)] backdrop-blur-sm sm:bottom-4 sm:max-w-[70%] sm:rounded-2xl sm:px-4 sm:py-2 sm:text-sm sm:leading-5">
-            <p className="overflow-hidden break-words [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
-              {latestCaptionText}
+          {!participant.isLocal && (participant.videoEnabled || isPresenting) && !hasRemoteMedia ? (
+            <p className="absolute bottom-10 left-0 right-0 text-center text-xs text-white/70">
+              Connecting video…
             </p>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
+      )}
 
-        <div className="absolute left-2 right-11 top-2 z-20 flex gap-1 overflow-x-auto pr-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:left-4 sm:right-14 sm:top-4 sm:gap-2">
-          {participant.isHost ? (
-            <StatusBadge
-              icon={Shield}
-              label="Host"
-              toneClassName="border-[#d9dcff] bg-white/88 text-[#5a4cf1]"
-            />
-          ) : null}
-          {participant.isLocal && isRecordingLocal ? (
-            <StatusBadge
-              icon={Radio}
-              label="Recording"
-              toneClassName="border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71]"
-            />
-          ) : null}
-          {participant.isLocal && !isRecordingLocal && hasRecordingReady ? (
-            <StatusBadge
-              icon={Download}
-              label="Saved Locally"
-              toneClassName="border-[#cfe9de] bg-[#ebfaf3] text-[#15865c]"
-            />
-          ) : null}
+      {hasRemoteMedia ? <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" /> : null}
+
+      {/* Top-right: mic state */}
+      {!participant.audioEnabled ? (
+        <span
+          className={`absolute right-2 top-2 inline-flex items-center justify-center rounded-full bg-black/55 backdrop-blur-sm ${
+            isSmall ? 'h-6 w-6' : 'h-8 w-8'
+          }`}
+          aria-label="Microphone off"
+        >
+          <MicOff className={isSmall ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+        </span>
+      ) : isActiveSpeaker ? (
+        <span
+          className={`absolute right-2 top-2 inline-flex items-end justify-center gap-[3px] rounded-full bg-[#6658f5] px-2 ${
+            isSmall ? 'h-6' : 'h-8'
+          } pb-[7px]`}
+          aria-label="Speaking"
+        >
+          <span className="h-2 w-[3px] animate-[pulse_0.9s_ease-in-out_infinite] rounded-full bg-white" />
+          <span className="h-3.5 w-[3px] animate-[pulse_0.7s_ease-in-out_infinite] rounded-full bg-white" />
+          <span className="h-2 w-[3px] animate-[pulse_1.1s_ease-in-out_infinite] rounded-full bg-white" />
+        </span>
+      ) : null}
+
+      {/* Top-left: status chips */}
+      {!isSmall ? (
+        <div className="absolute left-2 top-2 flex max-w-[70%] flex-wrap gap-1.5">
           {participant.handRaised ? (
-            <StatusBadge
-              icon={Hand}
-              label="Hand Raised"
-              toneClassName="border-[#ffe3b5] bg-[#fff7e8] text-[#b76a12]"
-            />
-          ) : null}
-          {participant.qualitySample?.qualityLabel ? (
-            <QualityIndicator compact qualityLabel={participant.qualitySample.qualityLabel} />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fbbc04] px-2.5 py-1 text-xs font-semibold text-[#202124]">
+              <Hand className="h-3.5 w-3.5" />
+              Hand raised
+            </span>
           ) : null}
           {isPresenting ? (
-            <StatusBadge
-              icon={Video}
-              label="Presenting"
-              toneClassName="border-[#d7ebff] bg-[#eef7ff] text-[#2d6eb8]"
-            />
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
+              <MonitorUp className="h-3.5 w-3.5" />
+              Presenting
+            </span>
+          ) : null}
+          {isRecordingLocal ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#d93025] px-2.5 py-1 text-xs font-medium">
+              <Radio className="h-3.5 w-3.5" />
+              REC
+            </span>
           ) : null}
           {isSpotlighted ? (
-            <StatusBadge
-              icon={Pin}
-              label="Spotlight"
-              toneClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1]"
-            />
-          ) : null}
-          {isPinned && !isSpotlighted ? (
-            <StatusBadge
-              icon={Pin}
-              label="Pinned"
-              toneClassName="border-[#dce8ff] bg-[#f2f7ff] text-[#336fbb]"
-            />
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
+              <Pin className="h-3.5 w-3.5" />
+              Spotlight
+            </span>
           ) : null}
         </div>
+      ) : participant.handRaised ? (
+        <span className="absolute left-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#fbbc04] text-[#202124]">
+          <Hand className="h-3.5 w-3.5" />
+        </span>
+      ) : null}
 
-        {showPinButton ? (
-          <button
-            type="button"
-            onClick={() => onPinParticipant?.(participant.userId)}
-            className="absolute right-2 top-2 z-30 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/75 bg-white/88 text-[var(--meeting-text)] shadow-[0_12px_26px_rgba(20,36,89,0.12)] transition hover:-translate-y-0.5 hover:bg-white sm:right-4 sm:top-4 sm:h-11 sm:w-11"
-            aria-label={isPinned ? `Unpin ${displayName}` : `Pin ${displayName}`}
-          >
-            <Pin className={`h-4 w-4 sm:h-4.5 sm:w-4.5 ${isPinned ? 'fill-current text-[#5a4cf1]' : ''}`} />
-          </button>
-        ) : null}
+      {/* Pin button: shown on hover with a mouse, always shown on touch screens */}
+      {showPinButton && onPinParticipant ? (
+        <button
+          type="button"
+          onClick={() => onPinParticipant(participant.userId)}
+          className={`absolute bottom-2 right-2 inline-flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
+            isSmall ? 'h-8 w-8' : 'h-11 w-11'
+          }`}
+          aria-label={isPinned ? `Unpin ${displayName}` : `Pin ${displayName}`}
+          title={isPinned ? 'Unpin' : 'Pin'}
+        >
+          {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+        </button>
+      ) : null}
 
-        {isActiveSpeaker ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#32c97f] via-[#65d69d] to-[#8ae2b6] sm:h-1.5" />
-        ) : null}
-      </div>
-
-      <div className="flex items-end justify-between gap-2 px-0.5 pb-0.5 pt-2.5 sm:gap-4 sm:px-1 sm:pb-1 sm:pt-4">
-        <div className="min-w-0">
-          <p
-            className={`truncate font-semibold tracking-tight text-[var(--meeting-text)] sm:text-[17px] ${
-              isCompactMobileCard ? 'text-[13px]' : 'text-[15px]'
-            }`}
-          >
-            {displayName}
-          </p>
-          <p
-            className={`mt-0.5 font-semibold uppercase text-[var(--meeting-muted)] sm:mt-1 sm:text-xs sm:tracking-[0.18em] ${
-              isCompactMobileCard ? 'text-[9px] tracking-[0.11em]' : 'text-[10px] tracking-[0.12em]'
-            }`}
-          >
-            {participant.roleLabel}
-          </p>
+      {/* Captions */}
+      {latestCaptionText && !isSmall ? (
+        <div className="pointer-events-none absolute bottom-10 left-1/2 w-full max-w-[88%] -translate-x-1/2 rounded-lg bg-black/75 px-3 py-1.5 text-center text-sm leading-5 sm:max-w-[72%] sm:text-base">
+          <p className="line-clamp-2 break-words">{latestCaptionText}</p>
         </div>
+      ) : null}
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <ParticipantStatusIcon
-            compact={isCompactMobileCard}
-            enabled={participant.audioEnabled}
-            enabledIcon={Mic}
-            disabledIcon={MicOff}
-          />
-          <ParticipantStatusIcon
-            compact={isCompactMobileCard}
-            enabled={participant.videoEnabled}
-            enabledIcon={Video}
-            disabledIcon={VideoOff}
-          />
-        </div>
+      {/* Bottom-left: name */}
+      <div
+        className={`pointer-events-none absolute bottom-0 left-0 flex max-w-full items-center gap-1 bg-gradient-to-t from-black/60 to-transparent ${
+          isSmall ? 'px-2 pb-1.5 pt-4 text-xs' : 'px-3 pb-2 pt-6 text-sm'
+        } right-0`}
+      >
+        {participant.isHost && !isSmall ? <Shield className="h-3.5 w-3.5 shrink-0 text-white/80" /> : null}
+        {isPinned && !isSmall ? <Pin className="h-3.5 w-3.5 shrink-0 text-white/80" /> : null}
+        <span className="truncate font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
+          {isPresenting && !participant.isLocal ? `${displayName} (presenting)` : displayName}
+        </span>
       </div>
     </article>
   );
@@ -382,17 +312,15 @@ function ParticipantVideoCard({
 
 function areParticipantVideoCardPropsEqual(previousProps, nextProps) {
   return (
-    previousProps.hasRecordingReady === nextProps.hasRecordingReady &&
-    previousProps.isRecordingLocal === nextProps.isRecordingLocal &&
     previousProps.isActiveSpeaker === nextProps.isActiveSpeaker &&
     previousProps.isPinned === nextProps.isPinned &&
     previousProps.isPresenting === nextProps.isPresenting &&
+    previousProps.isRecordingLocal === nextProps.isRecordingLocal &&
     previousProps.isSpotlighted === nextProps.isSpotlighted &&
-    previousProps.isStageCard === nextProps.isStageCard &&
+    previousProps.variant === nextProps.variant &&
     previousProps.showPinButton === nextProps.showPinButton &&
     previousProps.localVideoRef === nextProps.localVideoRef &&
     previousProps.mediaOverrideStream === nextProps.mediaOverrideStream &&
-    previousProps.mobileLayout === nextProps.mobileLayout &&
     areParticipantDisplayPropsEqual(previousProps.participant, nextProps.participant) &&
     areCaptionLinesEqual(previousProps.captionLines, nextProps.captionLines)
   );
