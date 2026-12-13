@@ -21,13 +21,60 @@ const turnIceServer =
       }
     : null;
 
-const DEFAULT_RTC_CONFIGURATION = Object.freeze({
-  iceServers: [
-    ...(turnIceServer ? [turnIceServer] : []),
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-  ],
-});
+const STUN_ICE_SERVERS = Object.freeze([
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+]);
+
+// Optional: a URL that returns TURN credentials as a JSON array of RTCIceServer
+// objects, e.g. Metered's https://<app>.metered.live/api/v1/turn/credentials?apiKey=<key>
+const TURN_CREDENTIALS_URL = String(import.meta.env.VITE_TURN_CREDENTIALS_URL ?? '').trim();
+
+let fetchedTurnIceServers = [];
+let iceServersPromise = null;
+
+function isValidIceServer(entry) {
+  return Boolean(entry) && (typeof entry.urls === 'string' || Array.isArray(entry.urls));
+}
+
+function getRtcConfiguration() {
+  return {
+    iceServers: [
+      ...fetchedTurnIceServers,
+      ...(turnIceServer ? [turnIceServer] : []),
+      ...STUN_ICE_SERVERS,
+    ],
+  };
+}
+
+/**
+ * Fetches TURN relay credentials once per page load. Call it early (pre-join)
+ * so the relay is ready before the first peer connection is created. Never throws.
+ */
+export function prefetchIceServers() {
+  if (!TURN_CREDENTIALS_URL) {
+    return Promise.resolve(getRtcConfiguration());
+  }
+
+  if (!iceServersPromise) {
+    iceServersPromise = fetch(TURN_CREDENTIALS_URL)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((servers) => {
+        const list = Array.isArray(servers) ? servers : servers?.iceServers;
+        fetchedTurnIceServers = Array.isArray(list) ? list.filter(isValidIceServer) : [];
+        console.info('[webrtc] TURN relay servers loaded', { count: fetchedTurnIceServers.length });
+        return getRtcConfiguration();
+      })
+      .catch((error) => {
+        console.warn('[webrtc] Unable to load TURN relay servers; using STUN only', error);
+        iceServersPromise = null;
+        return getRtcConfiguration();
+      });
+  }
+
+  return iceServersPromise;
+}
+
 const peerStatsSnapshotStore = new WeakMap();
 
 function toSerializableCandidate(candidate) {
@@ -331,7 +378,24 @@ export function createPeerLink({
   onConnectionStateChange,
 }) {
   const label = `${localUserId}->${remoteUserId}`;
-  const peerConnection = new RTCPeerConnection(DEFAULT_RTC_CONFIGURATION);
+  const hadTurnServers = fetchedTurnIceServers.length > 0;
+  const peerConnection = new RTCPeerConnection(getRtcConfiguration());
+
+  if (!hadTurnServers && TURN_CREDENTIALS_URL) {
+    // Credentials were not ready yet: add the relay as soon as they arrive.
+    void prefetchIceServers().then((configuration) => {
+      if (fetchedTurnIceServers.length > 0 && peerConnection.signalingState !== 'closed') {
+        try {
+          peerConnection.setConfiguration(configuration);
+          if (peerConnection.connectionState === 'failed') {
+            peerConnection.restartIce?.();
+          }
+        } catch (error) {
+          console.warn('[webrtc] Unable to apply TURN configuration', error);
+        }
+      }
+    });
+  }
   const remoteStream = new MediaStream();
   const pendingIceCandidates = [];
 

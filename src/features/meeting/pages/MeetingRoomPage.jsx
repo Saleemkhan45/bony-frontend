@@ -15,9 +15,14 @@ import useMeetingDiagnostics from '../hooks/useMeetingDiagnostics';
 import useMeetingHistory from '../hooks/useMeetingHistory';
 import useMeetingRoom from '../hooks/useMeetingRoom';
 import '../styles/meetingLoaders.css';
+import { prefetchIceServers } from '../services/webrtcMesh';
 import { buildMeetingRecapPath, buildMeetingWaitingPath } from '../utils/meetingRoom';
 
 function MeetingRoomPage() {
+  useEffect(() => {
+    void prefetchIceServers();
+  }, []);
+
   const navigate = useNavigate();
   const { roomId = '' } = useParams();
   const meetingRoom = useMeetingRoom(roomId);

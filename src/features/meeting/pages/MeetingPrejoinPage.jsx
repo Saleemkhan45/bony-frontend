@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Copy, RefreshCw, Settings2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLoader from '../components/AppLoader';
@@ -10,6 +10,7 @@ import useMeetingPrejoin from '../hooks/useMeetingPrejoin';
 import { ensureMeetingAuthSession } from '../services/authApi';
 import { joinMeetingRoom } from '../services/roomApi';
 import '../styles/meetingLoaders.css';
+import { prefetchIceServers } from '../services/webrtcMesh';
 import {
   buildInviteUrl,
   buildMeetingRoomPath,
@@ -18,6 +19,10 @@ import {
 } from '../utils/meetingRoom';
 
 function MeetingPrejoinPage() {
+  useEffect(() => {
+    void prefetchIceServers();
+  }, []);
+
   const navigate = useNavigate();
   const { roomId = '' } = useParams();
   const prejoin = useMeetingPrejoin(roomId);
