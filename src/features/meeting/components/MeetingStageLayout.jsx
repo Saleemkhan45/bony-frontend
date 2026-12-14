@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef, useState } from 'react';
+import { GraduationCap, Hand, MonitorUp, Users } from 'lucide-react';
 import ParticipantVideoCard from './ParticipantVideoCard';
 import useTileLayout from '../hooks/useTileLayout';
 
@@ -196,6 +197,87 @@ function MeetingStageLayout({
         showPinButton={!participant.isLocal && participants.length > 2}
         variant={variant}
       />
+    );
+  }
+
+  // Classroom: the teacher (or whoever is presenting) owns the stage; the class sits in a
+  // scrollable gallery beside it, with raised hands moved to the front of the queue.
+  const useClassroom = layoutMode === 'class' && participants.length > 2;
+
+  if (useClassroom) {
+    const findById = (userId) => (userId ? participants.find((participant) => participant.userId === userId) : null);
+    const teacher =
+      findById(presenterUserId) ??
+      findById(spotlightUserId) ??
+      findById(pinnedUserId) ??
+      participants.find((participant) => participant.isHost) ??
+      primaryParticipant ??
+      participants[0];
+    const isTeacherPresenting = Boolean(presenterUserId) && teacher.userId === presenterUserId;
+    const students = participants
+      .filter((participant) => participant.userId !== teacher.userId)
+      .map((participant, index) => ({ participant, index }))
+      .sort((a, b) => {
+        const aHand = a.participant.handRaised ? 0 : 1;
+        const bHand = b.participant.handRaised ? 0 : 1;
+        if (aHand !== bHand) {
+          return aHand - bHand;
+        }
+        if (aHand === 0) {
+          return String(a.participant.handRaisedAt ?? '').localeCompare(String(b.participant.handRaisedAt ?? ''));
+        }
+        return a.index - b.index;
+      })
+      .map(({ participant }) => participant);
+    const raisedCount = students.filter((participant) => participant.handRaised).length;
+    const studentColumns = students.length > 3 ? 'lg:grid-cols-2' : 'lg:grid-cols-1';
+
+    return (
+      <div className="flex h-full min-h-0 w-full flex-col gap-2.5 lg:flex-row lg:gap-3">
+        <div className="relative min-h-0 min-w-0 flex-1">
+          {renderTile(teacher, 'stage')}
+          <span className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-3 py-1.5 text-[12px] font-semibold text-white">
+            {isTeacherPresenting ? (
+              <MonitorUp className="h-3.5 w-3.5 text-daylight" />
+            ) : (
+              <GraduationCap className="h-3.5 w-3.5 text-daylight" />
+            )}
+            {isTeacherPresenting ? 'Presenting' : teacher.isHost ? 'Teacher' : 'On stage'}
+          </span>
+        </div>
+
+        <aside
+          aria-label="Class"
+          className="flex min-h-0 shrink-0 flex-col rounded-[20px] border border-white/[0.07] bg-white/[0.025] p-2 lg:w-[300px] xl:w-[380px]"
+        >
+          <div className="flex items-center justify-between px-1.5 pb-2 pt-0.5 text-[12px]">
+            <span className="flex items-center gap-1.5 font-semibold text-white/80">
+              <Users className="h-3.5 w-3.5 text-white/50" />
+              Class · {students.length}
+            </span>
+            {raisedCount > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FBBF24]/15 px-2 py-0.5 font-semibold text-[#FBBF24]">
+                <Hand className="h-3 w-3" />
+                {raisedCount} raised
+              </span>
+            ) : null}
+          </div>
+          <div
+            className={`flex min-h-0 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:thin] lg:grid lg:flex-1 lg:content-start lg:overflow-y-auto lg:overflow-x-hidden ${studentColumns}`}
+          >
+            {students.map((participant) => (
+              <div
+                key={participant.userId}
+                className={`relative aspect-video h-[96px] shrink-0 sm:h-[112px] lg:h-auto lg:w-full ${
+                  participant.handRaised ? 'rounded-xl ring-2 ring-[#FBBF24]/80' : ''
+                }`}
+              >
+                {renderTile(participant, 'strip')}
+              </div>
+            ))}
+          </div>
+        </aside>
+      </div>
     );
   }
 

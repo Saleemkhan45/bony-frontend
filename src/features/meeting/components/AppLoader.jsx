@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import InlineSpinner from './InlineSpinner';
 import SkeletonBlock from './SkeletonBlock';
 import SkeletonText from './SkeletonText';
@@ -8,6 +9,23 @@ function AppLoader({
   showPreview = false,
   title = 'Preparing your workspace...',
 }) {
+  // Once faded out the loader is removed entirely: a hidden full-screen blur layer left on
+  // top of live video makes Chrome re-blur the camera on every repaint (seen as flashing).
+  const [isMounted, setIsMounted] = useState(isVisible);
+
+  useEffect(() => {
+    if (isVisible) {
+      setIsMounted(true);
+      return undefined;
+    }
+    const timeoutId = window.setTimeout(() => setIsMounted(false), 550);
+    return () => window.clearTimeout(timeoutId);
+  }, [isVisible]);
+
+  if (!isMounted) {
+    return null;
+  }
+
   return (
     <div
       aria-hidden={!isVisible}

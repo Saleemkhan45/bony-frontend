@@ -213,7 +213,7 @@ function ParticipantVideoCard({
       {/* Top-right: mic state */}
       {!participant.audioEnabled ? (
         <span
-          className={`absolute right-2 top-2 inline-flex items-center justify-center rounded-full bg-black/55 backdrop-blur-sm ${
+          className={`absolute right-2 top-2 inline-flex items-center justify-center rounded-full bg-black/55 ${
             isSmall ? 'h-6 w-6' : 'h-8 w-8'
           }`}
           aria-label="Microphone off"
@@ -243,7 +243,7 @@ function ParticipantVideoCard({
             </span>
           ) : null}
           {isPresenting ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium">
               <MonitorUp className="h-3.5 w-3.5" />
               Presenting
             </span>
@@ -255,7 +255,7 @@ function ParticipantVideoCard({
             </span>
           ) : null}
           {isSpotlighted ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium">
               <Pin className="h-3.5 w-3.5" />
               Spotlight
             </span>
@@ -272,7 +272,7 @@ function ParticipantVideoCard({
         <button
           type="button"
           onClick={() => onPinParticipant(participant.userId)}
-          className={`absolute bottom-2 right-2 inline-flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
+          className={`absolute bottom-2 right-2 inline-flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
             isSmall ? 'h-8 w-8' : 'h-11 w-11'
           }`}
           aria-label={isPinned ? `Unpin ${displayName}` : `Pin ${displayName}`}
@@ -284,7 +284,7 @@ function ParticipantVideoCard({
 
       {/* Captions */}
       {latestCaptionText && !isSmall ? (
-        <div className="pointer-events-none absolute bottom-10 left-1/2 w-full max-w-[88%] -translate-x-1/2 rounded-xl border border-white/10 bg-black/55 px-3.5 py-2 text-center text-sm leading-5 backdrop-blur-md sm:max-w-[72%] sm:text-base">
+        <div className="pointer-events-none absolute bottom-10 left-1/2 w-full max-w-[88%] -translate-x-1/2 rounded-xl border border-white/10 bg-black/55 px-3.5 py-2 text-center text-sm leading-5 sm:max-w-[72%] sm:text-base">
           <p className="line-clamp-2 break-words">{latestCaptionText}</p>
         </div>
       ) : null}
@@ -293,7 +293,7 @@ function ParticipantVideoCard({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
       {/* Bottom-left: name pill */}
       <div
-        className={`pointer-events-none absolute flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full border border-white/10 bg-black/35 text-white backdrop-blur-md ${
+        className={`pointer-events-none absolute flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full border border-white/10 bg-black/55 text-white ${
           isSmall ? 'bottom-1.5 left-1.5 px-2 py-0.5 text-[11px]' : 'bottom-2.5 left-2.5 px-2.5 py-1 text-[13px]'
         }`}
       >

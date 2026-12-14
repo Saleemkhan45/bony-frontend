@@ -399,7 +399,7 @@ function MeetingRoomPage() {
           {/* Status chips (top-left, tablet/desktop) */}
           <div className="pointer-events-none absolute left-3 top-3 z-20 hidden items-center gap-2 md:flex">
             {isAnyRecordingActive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium">
                 <Radio className="h-3.5 w-3.5 text-[#f28b82]" />
                 Recording
                 {meetingRoom.isRecording ? ` · ${meetingRoom.recordingTimeLabel}` : ''}
@@ -553,6 +553,7 @@ function MeetingRoomPage() {
         onCameraOffAllParticipants={meetingRoom.cameraOffAllParticipants}
         onCopyInvite={handleCopyInvite}
         onCycleLayout={meetingRoom.cycleLayoutMode}
+        onSelectLayout={meetingRoom.setLayoutMode}
         onDownloadRecording={meetingRoom.downloadRecording}
         onDownloadUploadedRecording={meetingRoom.downloadUploadedRecording}
         onLeaveMeeting={handleLeaveMeeting}

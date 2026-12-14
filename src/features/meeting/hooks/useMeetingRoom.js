@@ -468,7 +468,8 @@ function useMeetingRoom(roomId) {
   const [draftMessage, setDraftMessage] = useState('');
   const [activeSidebarTab, setActiveSidebarTab] = useState('chat');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [layoutMode, setLayoutMode] = useState('grid');
+  // 'class' (teacher on stage, students in a gallery) suits lessons; 'grid' and 'speaker' are one tap away.
+  const [layoutMode, setLayoutMode] = useState('class');
   const [pinnedUserId, setPinnedUserId] = useState(null);
   const [socketMode, setSocketMode] = useState('live');
   const [connectionState, setConnectionState] = useState('connecting');
@@ -2204,7 +2205,8 @@ function useMeetingRoom(roomId) {
   }
 
   function cycleLayoutMode() {
-    setLayoutMode((currentLayoutMode) => (currentLayoutMode === 'grid' ? 'speaker' : 'grid'));
+    const order = ['class', 'grid', 'speaker'];
+    setLayoutMode((currentLayoutMode) => order[(order.indexOf(currentLayoutMode) + 1) % order.length]);
   }
 
   function togglePinnedParticipant(targetUserId) {
@@ -2503,6 +2505,7 @@ function useMeetingRoom(roomId) {
     connectionSummary,
     connectionTone,
     cycleLayoutMode,
+    setLayoutMode,
     draftMessage,
     downloadRecording,
     denyParticipant: adminControls.denyParticipant,

@@ -7,7 +7,6 @@ import {
   Download,
   FileText,
   Hand,
-  LayoutGrid,
   Link2,
   MessageSquare,
   Mic,
@@ -23,11 +22,11 @@ import {
   Activity,
   History,
   Keyboard,
-  Rows3,
   X,
 } from 'lucide-react';
 import InlineSpinner from './InlineSpinner';
 import ReactionPicker from './ReactionPicker';
+import LayoutPicker, { LAYOUT_OPTIONS } from './LayoutPicker';
 
 const TONE_CLASSES = {
   default: 'bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 hover:bg-white/[0.13]',
@@ -130,6 +129,7 @@ function MeetingControlBar({
   onCameraOffAllParticipants,
   onCopyInvite,
   onCycleLayout,
+  onSelectLayout,
   onDownloadRecording,
   onDownloadUploadedRecording,
   onLeaveMeeting,
@@ -306,11 +306,14 @@ function MeetingControlBar({
                     />
                   </div>
                   <MenuItem icon={Link2} label="Copy meeting link" onClick={runAndClose(onCopyInvite)} />
-                  <MenuItem
-                    icon={LayoutGrid}
-                    label={layoutMode === 'speaker' ? 'Switch to grid layout' : 'Switch to speaker layout'}
-                    onClick={runAndClose(onCycleLayout)}
-                  />
+                  {LAYOUT_OPTIONS.map((option) => (
+                    <MenuItem
+                      key={option.id}
+                      icon={option.icon}
+                      label={layoutMode === option.id ? `${option.label} layout (current)` : `${option.label} layout`}
+                      onClick={runAndClose(() => (onSelectLayout ? onSelectLayout(option.id) : onCycleLayout?.()))}
+                    />
+                  ))}
                   <div className="md:hidden">
                     <MenuItem
                       badge={unreadChatCount}
@@ -413,12 +416,7 @@ function MeetingControlBar({
 
         {/* Right: panels (tablet/desktop) */}
         <div className="hidden items-center justify-end gap-1 md:flex">
-          <RoundButton
-            icon={layoutMode === 'speaker' ? LayoutGrid : Rows3}
-            label={layoutMode === 'speaker' ? 'Switch to grid layout' : 'Switch to speaker layout'}
-            onClick={onCycleLayout}
-            tone="ghost"
-          />
+          <LayoutPicker layoutMode={layoutMode} onSelect={onSelectLayout ?? (() => onCycleLayout?.())} />
           <RoundButton
             badge={participantCount}
             icon={Users}

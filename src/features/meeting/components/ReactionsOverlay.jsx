@@ -27,7 +27,7 @@ function ReactionsOverlay({ participants = [], reactions = [] }) {
             style={{ left: `${laneFor(reaction.id)}%` }}
           >
             <span className="text-[40px] leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]">{reaction.emoji}</span>
-            <span className="max-w-[9rem] truncate rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="max-w-[9rem] truncate rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-medium text-white">
               {name}
             </span>
             <span className="sr-only">{`${name} reacted ${reaction.emoji}`}</span>
