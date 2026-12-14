@@ -20,8 +20,12 @@ import {
 } from '../utils/meetingRoom';
 
 function MeetingPrejoinPage() {
+  // Warm everything the Join button needs while the user checks their camera:
+  // the auth session, TURN servers and the meeting room code bundle.
   useEffect(() => {
     void prefetchIceServers();
+    void ensureMeetingAuthSession(getOrCreateMeetingProfile()).catch(() => null);
+    void import('./MeetingRoomPage');
   }, []);
 
   const navigate = useNavigate();

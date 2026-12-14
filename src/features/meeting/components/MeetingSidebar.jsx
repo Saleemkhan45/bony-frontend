@@ -240,9 +240,13 @@ function SidebarCard({
               currentRole={isHost ? 'host' : isModerator ? 'cohost' : 'participant'}
               isActionPending={isAdminActionPending}
               isRoomRecordingActive={isRoomRecordingActive}
+              onCameraOffAllParticipants={onCameraOffAllParticipants}
+              onLowerAllHands={onLowerAllHands}
+              onMuteAllParticipants={onMuteAllParticipants}
               onStartRoomRecording={onStartRoomRecording}
               onStopRoomRecording={onStopRoomRecording}
               onUpdateRoomPermission={onUpdateRoomPermission}
+              participantCount={participants?.length ?? 0}
               roomSettings={roomSettings}
             />
           </Suspense>

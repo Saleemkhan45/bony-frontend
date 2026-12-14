@@ -112,7 +112,7 @@ export async function createMeetingAuthSession({ userName, email, avatarUrl }, o
     ...getRequestControlOptions(options),
   });
 
-  return persistAuthSession(session);
+  return rememberVerifiedSession(persistAuthSession(session));
 }
 
 export async function getCurrentMeetingAuthSession(options = {}) {
@@ -129,7 +129,46 @@ export async function getCurrentMeetingAuthSession(options = {}) {
   });
 }
 
+// A session the server confirmed recently is reused instead of asking /auth/me again on
+// every step (home → prejoin → room). Concurrent callers share one request.
+const VERIFIED_SESSION_TTL_MS = 10 * 60 * 1000;
+let verifiedSession = null;
+let pendingEnsure = null;
+
+function rememberVerifiedSession(session) {
+  if (session?.token) {
+    verifiedSession = { token: session.token, session, at: Date.now() };
+  }
+  return session;
+}
+
+export function forgetVerifiedMeetingSession() {
+  verifiedSession = null;
+}
+
 export async function ensureMeetingAuthSession(profile, options = {}) {
+  const storedToken = getStoredMeetingAccessToken();
+
+  if (
+    storedToken &&
+    verifiedSession?.token === storedToken &&
+    Date.now() - verifiedSession.at < VERIFIED_SESSION_TTL_MS
+  ) {
+    return verifiedSession.session;
+  }
+
+  if (!pendingEnsure) {
+    pendingEnsure = ensureMeetingAuthSessionUncached(profile, options)
+      .then(rememberVerifiedSession)
+      .finally(() => {
+        pendingEnsure = null;
+      });
+  }
+
+  return pendingEnsure;
+}
+
+async function ensureMeetingAuthSessionUncached(profile, options = {}) {
   try {
     const existingSession = await getCurrentMeetingAuthSession(options);
 

@@ -1820,8 +1820,24 @@ function useMeetingRoom(roomId) {
           return;
         }
 
+        if (payload.message.senderId === profile.userId) {
+          // Swap our own optimistic copy for the saved one instead of showing it twice.
+          setMessages((currentMessages) => {
+            const pendingIndex = currentMessages.findIndex(
+              (message) => message.pending && message.text === payload.message.text,
+            );
+            if (pendingIndex === -1) {
+              return [...currentMessages, payload.message];
+            }
+            const nextMessages = [...currentMessages];
+            nextMessages[pendingIndex] = payload.message;
+            return nextMessages;
+          });
+          return;
+        }
+
         pushMessage(payload.message, {
-          markUnread: payload.message.senderId !== profile.userId,
+          markUnread: true,
         });
       }),
       socketClient.on(MEETING_SOCKET_EVENTS.SERVER.REACTION, (payload) => {
@@ -2326,6 +2342,17 @@ function useMeetingRoom(roomId) {
     setDraftMessage('');
 
     if (socketRef.current?.isConnected?.()) {
+      // Show the message right away (faded) while the server saves it; the server's copy
+      // replaces it when it comes back, so a slow database never makes chat feel laggy.
+      pushMessage({
+        id: `pending-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+        type: 'user',
+        senderId: profile.userId,
+        senderName: profile.userName,
+        text: nextText,
+        createdAt: new Date().toISOString(),
+        pending: true,
+      });
       socketRef.current.emit(MEETING_SOCKET_EVENTS.CLIENT.CHAT_MESSAGE, {
         roomId: normalizedRoomId,
         message: {

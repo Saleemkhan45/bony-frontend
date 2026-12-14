@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import SiteLayout from '@/shared/layout/SiteLayout';
-import { ThemeSegmentedControl } from '@/shared/theme/ThemeToggle';
 import {
   createInitials,
   getMeetingPreferences,
@@ -141,10 +140,6 @@ function ProfilePage() {
               description="Turn this off to join with your camera off."
             />
           </div>
-        </Section>
-
-        <Section title="Appearance" description="Choose light or dark, or follow your phone or computer setting.">
-          <ThemeSegmentedControl />
         </Section>
       </div>
     </SiteLayout>

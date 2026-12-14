@@ -113,6 +113,12 @@ function useMeetingRoomData(roomCode, { enabled = true } = {}) {
     [],
   );
 
+  const hasLoadedOnceRef = useRef(false);
+
+  useEffect(() => {
+    hasLoadedOnceRef.current = false;
+  }, [roomCode]);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -133,13 +139,60 @@ function useMeetingRoomData(roomCode, { enabled = true } = {}) {
       setError(null);
 
       try {
-        const roomPayload = await getMeetingRoomDetails(roomCode);
-        const [messageResult, bootstrapResult, historyResult, recordingResult] = await Promise.allSettled([
+        // All five requests go out together. The room opens as soon as its details are back;
+        // participants, chat history, meeting history and recordings fill in as they arrive.
+        const roomRequest = getMeetingRoomDetails(roomCode);
+        const bootstrapRequest = getMeetingRoomBootstrap(roomCode);
+        const extrasRequest = Promise.allSettled([
           getMeetingRoomMessages(roomCode),
-          getMeetingRoomBootstrap(roomCode),
           getMeetingRoomHistory(roomCode),
           getMeetingRoomRecordings(roomCode),
         ]);
+
+        // Remember the participant list if it happens to land before the room details.
+        let earlyBootstrapPayload = {};
+        bootstrapRequest.then(
+          (payload) => {
+            earlyBootstrapPayload = payload ?? {};
+          },
+          () => null,
+        );
+
+        if (!hasLoadedOnceRef.current) {
+          // Room details carry the role and admission state; the live connection fills in
+          // other participants, so the room can open without waiting for the full list.
+          const earlyRoomPayload = await roomRequest;
+
+          if (!isMounted) {
+            return;
+          }
+
+          setData(
+            toRoomData({
+              roomPayload: earlyRoomPayload,
+              bootstrapPayload: earlyBootstrapPayload,
+              messagePayload: { messages: Array.isArray(earlyBootstrapPayload?.messages) ? earlyBootstrapPayload.messages : [] },
+              recordingPayload: { recordings: Array.isArray(earlyBootstrapPayload?.recordings) ? earlyBootstrapPayload.recordings : [] },
+              historyPayload: {
+                meetingEvents: Array.isArray(earlyBootstrapPayload?.meetingEvents) ? earlyBootstrapPayload.meetingEvents : [],
+              },
+            }),
+          );
+          hasLoadedOnceRef.current = true;
+          setStatus('ready');
+        }
+
+        const [roomResult, bootstrapResult, [messageResult, historyResult, recordingResult]] = await Promise.all([
+          Promise.allSettled([roomRequest]).then(([result]) => result),
+          Promise.allSettled([bootstrapRequest]).then(([result]) => result),
+          extrasRequest,
+        ]);
+
+        if (roomResult.status === 'rejected') {
+          throw roomResult.reason;
+        }
+
+        const roomPayload = roomResult.value;
         const bootstrapPayload =
           bootstrapResult.status === 'fulfilled' ? bootstrapResult.value : {};
         const messagePayload =
@@ -183,6 +236,11 @@ function useMeetingRoomData(roomCode, { enabled = true } = {}) {
         setStatus('ready');
       } catch (loadError) {
         if (!isMounted) {
+          return;
+        }
+
+        // A late failure after the room is already open should not tear it down.
+        if (hasLoadedOnceRef.current && loadError?.status !== 404) {
           return;
         }
 

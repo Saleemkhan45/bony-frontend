@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CircleUserRound, Menu, X } from 'lucide-react';
 import BrandMark from '@/shared/ui/BrandMark';
-import { ThemeCycleButton } from '@/shared/theme/ThemeToggle';
 import { usePageScrollProgress } from '@/shared/motion/scroll';
 
 export const SITE_NAV = [
@@ -13,10 +12,8 @@ export const SITE_NAV = [
 ];
 
 function navLinkClass({ isActive }) {
-  return `rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
-    isActive
-      ? 'bg-white text-midnight shadow-[0_1px_2px_rgba(8,11,26,0.08)] dark:bg-white/10 dark:text-white'
-      : 'text-[#2C3052] hover:bg-white/70 dark:text-[#D5D8EA] dark:hover:bg-white/[0.06]'
+  return `rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-daylight ${
+    isActive ? 'bg-white/10 text-white' : 'text-white/65 hover:text-white'
   }`;
 }
 
@@ -48,8 +45,9 @@ export function SiteHeader() {
   }, [isMenuOpen]);
 
   return (
-    <header className="relative z-40 mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8">
-      <BrandMark />
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="glass-panel !rounded-full mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between gap-4 pl-4 pr-2 sm:pl-5">
+      <BrandMark tone="light" />
 
       <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
         {SITE_NAV.map((item) => (
@@ -60,12 +58,17 @@ export function SiteHeader() {
       </nav>
 
       <div className="flex items-center gap-1">
-        <ThemeCycleButton />
+        <Link
+          to="/"
+          className="cta-primary hidden h-10 items-center rounded-full px-5 text-sm font-semibold sm:inline-flex"
+        >
+          New meeting
+        </Link>
         <Link
           to="/profile"
           aria-label="Profile and settings"
           title="Profile and settings"
-          className="hidden h-11 w-11 items-center justify-center rounded-full text-[#2C3052] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet dark:text-[#D5D8EA] dark:hover:bg-white/10 md:inline-flex"
+          className="hidden h-11 w-11 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-daylight md:inline-flex"
         >
           <CircleUserRound className="h-5 w-5" />
         </Link>
@@ -74,7 +77,7 @@ export function SiteHeader() {
           onClick={() => setIsMenuOpen(true)}
           aria-label="Open menu"
           aria-expanded={isMenuOpen}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#2C3052] hover:bg-white dark:text-[#D5D8EA] dark:hover:bg-white/10 md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -82,15 +85,15 @@ export function SiteHeader() {
 
       {isMenuOpen ? (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-midnight/50 animate-[fadeIn_160ms_ease-out]" onClick={() => setIsMenuOpen(false)} />
-          <div className="absolute inset-x-0 top-0 animate-[dropIn_220ms_cubic-bezier(.2,.8,.3,1)] rounded-b-[28px] bg-haze px-5 pb-6 pt-4 shadow-2xl dark:bg-[#13162E]">
+          <div className="absolute inset-0 bg-void/70 backdrop-blur-sm animate-[fadeIn_160ms_ease-out]" onClick={() => setIsMenuOpen(false)} />
+          <div className="absolute inset-x-0 top-0 animate-[dropIn_220ms_cubic-bezier(.2,.8,.3,1)] rounded-b-[28px] border-b border-white/10 bg-[#070A18]/95 px-5 pb-6 pt-4 shadow-2xl backdrop-blur-xl">
             <div className="flex h-10 items-center justify-between">
-              <BrandMark />
+              <BrandMark tone="light" />
               <button
                 type="button"
                 onClick={() => setIsMenuOpen(false)}
                 aria-label="Close menu"
-                className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#2C3052] hover:bg-white dark:text-[#D5D8EA] dark:hover:bg-white/10"
+                className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/70 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -101,8 +104,8 @@ export function SiteHeader() {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex h-14 items-center border-b border-[#D9DCEA] font-display text-2xl font-semibold tracking-[-0.02em] last:border-0 dark:border-white/10 ${
-                      isActive ? 'text-violet dark:text-[#8FA2FF]' : 'text-midnight dark:text-white'
+                    `flex h-14 items-center border-b border-white/10 font-cine text-[32px] last:border-0 ${
+                      isActive ? 'text-daylight' : 'text-white'
                     }`
                   }
                 >
@@ -113,6 +116,7 @@ export function SiteHeader() {
           </div>
         </div>
       ) : null}
+      </div>
     </header>
   );
 }
@@ -155,13 +159,21 @@ function SiteLayout({ children }) {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze text-midnight transition-colors duration-300 dark:bg-[#05060F] dark:text-white">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[3px]">
-        <div className="scroll-progress-bar h-full bg-gradient-to-r from-violet via-[#8FA2FF] to-daylight" />
+    // Every content page wears the website's look: always dark, deep space backdrop, soft light, grain.
+    <div className="dark relative isolate flex min-h-[100dvh] flex-col bg-void font-sans text-white">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 [background:radial-gradient(50%_40%_at_15%_0%,rgba(79,107,255,0.18),transparent_70%),radial-gradient(45%_40%_at_90%_10%,rgba(139,92,246,0.16),transparent_70%),radial-gradient(60%_40%_at_50%_110%,rgba(46,230,240,0.12),transparent_70%)]" />
+        <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(70%_55%_at_50%_20%,black,transparent)]" />
+        <div className="film-grain absolute -inset-[10%]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[2px]">
+        <div className="scroll-progress-bar h-full bg-gradient-to-r from-electric via-[#8FA2FF] to-daylight" />
       </div>
       <SiteHeader />
       <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <div className="border-t border-white/[0.06]">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

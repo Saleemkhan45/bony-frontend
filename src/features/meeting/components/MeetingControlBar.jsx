@@ -204,13 +204,17 @@ function MeetingControlBar({
     <footer className="relative z-30 shrink-0 px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
         {/* Left: time | room code (tablet/desktop) */}
-        <div className="hidden min-w-0 items-center gap-3 text-[15px] text-white md:flex">
+        <div className="hidden min-w-0 items-center gap-3 justify-self-start rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-[14px] text-white backdrop-blur-md md:flex">
+          <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ADE80]/50 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4ADE80]" />
+          </span>
           <span className="font-medium">{clock}</span>
-          <span className="h-4 w-px bg-white/30" />
+          <span className="h-4 w-px bg-white/15" />
           <span className="truncate font-medium tracking-wide">{roomId}</span>
           {elapsedTimeLabel ? (
             <>
-              <span className="h-4 w-px bg-white/30" />
+              <span className="h-4 w-px bg-white/15" />
               <span className="tabular-nums text-white/70" title="Time in this call">
                 {elapsedTimeLabel}
               </span>

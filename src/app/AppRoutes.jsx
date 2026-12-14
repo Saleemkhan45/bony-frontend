@@ -77,7 +77,7 @@ function AppRoutes() {
     try {
       startMeetingModule = await getStartMeetingModule();
       const { roomId } = await startMeetingModule.startMeetingFromHome({
-        timeoutMs: 15000,
+        timeoutMs: 30000,
       });
       return roomId;
     } catch (error) {

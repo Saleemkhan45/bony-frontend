@@ -1,20 +1,8 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { Hand, MicOff, MonitorUp, Pin, PinOff, Radio, Shield } from 'lucide-react';
 import { createInitials } from '../utils/meetingRoom';
+import { pickAvatarColor } from '../utils/avatarColor';
 
-// Same family of hues as the website's 3D participant cards.
-const AVATAR_COLORS = ['#4F6BFF', '#8B5CF6', '#0EA5B7', '#2563EB', '#C026D3', '#0891B2', '#6D28D9', '#16A34A'];
-
-function pickAvatarColor(seed) {
-  const text = String(seed ?? '');
-  let hash = 0;
-
-  for (let index = 0; index < text.length; index += 1) {
-    hash = (hash * 31 + text.charCodeAt(index)) | 0;
-  }
-
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-}
 
 function setMediaElementStream(element, stream) {
   if (element && element.srcObject !== stream) {
@@ -296,20 +284,22 @@ function ParticipantVideoCard({
 
       {/* Captions */}
       {latestCaptionText && !isSmall ? (
-        <div className="pointer-events-none absolute bottom-10 left-1/2 w-full max-w-[88%] -translate-x-1/2 rounded-lg bg-black/75 px-3 py-1.5 text-center text-sm leading-5 sm:max-w-[72%] sm:text-base">
+        <div className="pointer-events-none absolute bottom-10 left-1/2 w-full max-w-[88%] -translate-x-1/2 rounded-xl border border-white/10 bg-black/55 px-3.5 py-2 text-center text-sm leading-5 backdrop-blur-md sm:max-w-[72%] sm:text-base">
           <p className="line-clamp-2 break-words">{latestCaptionText}</p>
         </div>
       ) : null}
 
-      {/* Bottom-left: name */}
+      {/* Bottom: soft shade so the name pill reads over any video */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
+      {/* Bottom-left: name pill */}
       <div
-        className={`pointer-events-none absolute bottom-0 left-0 flex max-w-full items-center gap-1 bg-gradient-to-t from-black/60 to-transparent ${
-          isSmall ? 'px-2 pb-1.5 pt-4 text-xs' : 'px-3 pb-2 pt-6 text-sm'
-        } right-0`}
+        className={`pointer-events-none absolute flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full border border-white/10 bg-black/35 text-white backdrop-blur-md ${
+          isSmall ? 'bottom-1.5 left-1.5 px-2 py-0.5 text-[11px]' : 'bottom-2.5 left-2.5 px-2.5 py-1 text-[13px]'
+        }`}
       >
-        {participant.isHost && !isSmall ? <Shield className="h-3.5 w-3.5 shrink-0 text-white/80" /> : null}
+        {participant.isHost && !isSmall ? <Shield className="h-3.5 w-3.5 shrink-0 text-daylight" /> : null}
         {isPinned && !isSmall ? <Pin className="h-3.5 w-3.5 shrink-0 text-white/80" /> : null}
-        <span className="truncate font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
+        <span className="truncate font-medium">
           {isPresenting && !participant.isLocal ? `${displayName} (presenting)` : displayName}
         </span>
       </div>
