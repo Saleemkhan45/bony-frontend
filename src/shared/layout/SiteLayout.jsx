@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CircleUserRound, Menu, X } from 'lucide-react';
 import BrandMark from '@/shared/ui/BrandMark';
 import { ThemeCycleButton } from '@/shared/theme/ThemeToggle';
+import { usePageScrollProgress } from '@/shared/motion/scroll';
 
 export const SITE_NAV = [
   { to: '/meetings', label: 'My meetings' },
@@ -142,6 +143,7 @@ export function SiteFooter() {
 /** Page shell for every non-meeting page. */
 function SiteLayout({ children }) {
   const location = useLocation();
+  usePageScrollProgress();
 
   useEffect(() => {
     if (!location.hash) {
@@ -154,6 +156,9 @@ function SiteLayout({ children }) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-haze text-midnight transition-colors duration-300 dark:bg-[#0E1024] dark:text-white">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[3px]">
+        <div className="scroll-progress-bar h-full bg-gradient-to-r from-violet via-[#A9A0FA] to-daylight" />
+      </div>
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

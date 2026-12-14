@@ -1,5 +1,6 @@
 import { ChevronDown, Mail } from 'lucide-react';
 import SiteLayout from '@/shared/layout/SiteLayout';
+import Reveal from '@/shared/motion/Reveal';
 import PageHeading from './PageHeading';
 
 const SUPPORT_EMAIL = String(import.meta.env.VITE_SUPPORT_EMAIL ?? '').trim();
@@ -65,7 +66,7 @@ function HelpPage() {
 
       <div className="mx-auto w-full max-w-[1180px] px-5 pb-16 sm:px-8">
         {FAQ.map((group) => (
-          <section key={group.group} className="grid gap-4 border-t-2 border-midnight py-8 dark:border-white/80 lg:grid-cols-[0.6fr_1.4fr] lg:gap-12">
+          <Reveal as="section" key={group.group} className="grid gap-4 border-t-2 border-midnight py-8 dark:border-white/80 lg:grid-cols-[0.6fr_1.4fr] lg:gap-12">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{group.group}</h2>
             <div className="divide-y divide-[#D9DCEA] dark:divide-white/10">
               {group.items.map((item) => (
@@ -80,7 +81,7 @@ function HelpPage() {
                 </details>
               ))}
             </div>
-          </section>
+          </Reveal>
         ))}
       </div>
 

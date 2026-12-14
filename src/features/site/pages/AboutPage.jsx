@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SiteLayout from '@/shared/layout/SiteLayout';
+import Reveal from '@/shared/motion/Reveal';
 import PageHeading from './PageHeading';
 
 const PRINCIPLES = [
@@ -32,17 +33,17 @@ function AboutPage() {
       <section className="mx-auto w-full max-w-[1180px] px-5 pb-16 sm:px-8 sm:pb-24">
         <h2 className="sr-only">What we care about</h2>
         <ul className="grid gap-x-10 gap-y-12 md:grid-cols-2">
-          {PRINCIPLES.map((principle) => (
-            <li key={principle.title} className="border-t-2 border-midnight pt-5 dark:border-white/80">
+          {PRINCIPLES.map((principle, index) => (
+            <Reveal as="li" variant="tilt" delay={(index % 2) * 140} key={principle.title} className="border-t-2 border-midnight pt-5 dark:border-white/80">
               <h3 className="font-display text-[28px] font-semibold tracking-[-0.03em]">{principle.title}</h3>
               <p className="mt-3 max-w-[34rem] text-[16px] leading-7 text-[#4A4F6E] dark:text-[#B4B8D4]">{principle.text}</p>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </section>
 
       <section className="bg-midnight px-5 py-16 text-white dark:bg-[#15183A] sm:px-8 sm:py-20">
-        <div className="mx-auto flex max-w-[1180px] flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+        <Reveal variant="zoom" className="mx-auto flex max-w-[1180px] flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-[22ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[44px]">
             Your next client call is one link away.
           </p>
@@ -52,7 +53,7 @@ function AboutPage() {
           >
             Start a meeting
           </Link>
-        </div>
+        </Reveal>
       </section>
     </SiteLayout>
   );

@@ -9,6 +9,7 @@ import {
   saveMeetingPreferences,
   saveMeetingProfile,
 } from '@/features/meeting/utils/meetingRoom';
+import Reveal from '@/shared/motion/Reveal';
 import PageHeading from './PageHeading';
 
 function Toggle({ id, checked, onChange, label, description }) {
@@ -42,13 +43,13 @@ function Toggle({ id, checked, onChange, label, description }) {
 
 function Section({ title, description, children }) {
   return (
-    <section className="grid gap-6 border-t-2 border-midnight py-8 dark:border-white/80 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
+    <Reveal as="section" className="grid gap-6 border-t-2 border-midnight py-8 dark:border-white/80 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
       <div>
         <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{title}</h2>
         <p className="mt-1 max-w-[22rem] text-[15px] leading-6 text-[#5A5F7D] dark:text-[#A9AECB]">{description}</p>
       </div>
       <div>{children}</div>
-    </section>
+    </Reveal>
   );
 }
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import SiteLayout from '@/shared/layout/SiteLayout';
+import Reveal from '@/shared/motion/Reveal';
 import PageHeading from './PageHeading';
 
 const FREE_FEATURES = [
@@ -43,7 +44,7 @@ function PricingPage() {
       </PageHeading>
 
       <section className="mx-auto grid w-full max-w-[1180px] gap-5 px-5 pb-16 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="relative overflow-hidden rounded-[32px] bg-midnight p-7 text-white shadow-[0_40px_80px_-40px_rgba(21,23,47,0.75)] dark:bg-[#15183A] sm:p-10">
+        <Reveal variant="tilt" className="relative overflow-hidden rounded-[32px] bg-midnight p-7 text-white shadow-[0_40px_80px_-40px_rgba(21,23,47,0.75)] dark:bg-[#15183A] sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-3xl font-bold tracking-[-0.03em]">Free</h2>
@@ -68,9 +69,9 @@ function PricingPage() {
           >
             Start a meeting
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="rounded-[32px] border-2 border-dashed border-[#C9CCDB] p-7 dark:border-white/15 sm:p-10">
+        <Reveal variant="tilt" delay={160} className="rounded-[32px] border-2 border-dashed border-[#C9CCDB] p-7 dark:border-white/15 sm:p-10">
           <h2 className="font-display text-3xl font-bold tracking-[-0.03em]">Teams</h2>
           <p className="mt-1 text-[#5A5F7D] dark:text-[#A9AECB]">Planned, not available yet</p>
           <ul className="mt-8 space-y-3">
@@ -88,18 +89,18 @@ function PricingPage() {
             </Link>{' '}
             and we&apos;ll build it sooner.
           </p>
-        </div>
+        </Reveal>
       </section>
 
       <section className="bg-white px-5 py-16 dark:bg-[#121533] sm:px-8 sm:py-20">
         <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[0.7fr_1.3fr]">
           <h2 className="font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[44px]">Questions about cost</h2>
           <dl className="divide-y divide-[#D9DCEA] dark:divide-white/10">
-            {QUESTIONS.map((item) => (
-              <div key={item.q} className="py-5 first:pt-0">
+            {QUESTIONS.map((item, index) => (
+              <Reveal key={item.q} delay={index * 100} className="py-5 first:pt-0">
                 <dt className="text-lg font-semibold">{item.q}</dt>
                 <dd className="mt-2 max-w-[40rem] text-[15px] leading-7 text-[#5A5F7D] dark:text-[#A9AECB]">{item.a}</dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         </div>

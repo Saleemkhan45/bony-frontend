@@ -1,59 +1,55 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Captions,
-  Copy,
-  Hand,
-  Keyboard,
-  Link2,
-  MessageSquare,
-  Moon,
-  MonitorUp,
-  ShieldCheck,
-  SmilePlus,
-  Sun,
-  Video,
-  X,
-} from 'lucide-react';
+import { Copy, Link2, Moon, Sun, Video, X } from 'lucide-react';
 import SiteLayout from '@/shared/layout/SiteLayout';
 import { rememberCreatedMeeting } from '@/shared/utils/meetingVisits';
 import { buildMeetingPrejoinPath, extractRoomIdFromInput } from '@/shared/utils/roomId';
+import { useScrollProgress } from '@/shared/motion/scroll';
 import CallGlobe from '../components/CallGlobe';
+import CallScene3D from '../components/CallScene3D';
+import FeatureRail from '../components/FeatureRail';
+import FinaleSection from '../components/FinaleSection';
+import ScrollFillText from '../components/ScrollFillText';
 import { useWorldClockRows } from '../components/worldTime';
+
+const Globe3D = lazy(() => import('../components/Globe3D'));
+
+function supportsWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+  } catch {
+    return false;
+  }
+}
+
+const HEADLINE = 'Meet anyone, in any time zone.';
 
 const MEETING_ID_PATTERN = /^[A-F0-9]{8}$/;
 
-const STEPS = [
-  { title: 'Start a meeting', text: 'One click creates a private room. No sign-up, no download.' },
-  { title: 'Send the link', text: 'Share it on WhatsApp, email or anywhere. The link is the invitation.' },
-  { title: 'Talk face to face', text: 'People join from a phone or laptop in their own time zone.' },
-];
 
-const FEATURES = [
-  { icon: MonitorUp, title: 'Share your screen', text: 'Walk a client through a design, a document or a website.' },
-  { icon: Captions, title: 'Live captions', text: 'Follow along in noisy places, then keep the transcript.' },
-  { icon: SmilePlus, title: 'Reactions', text: 'Send a quick 👍 or 👏 without unmuting.' },
-  { icon: MessageSquare, title: 'Chat during the call', text: 'Drop links and notes without interrupting anyone.' },
-  { icon: Hand, title: 'Raise your hand', text: 'Ask to speak politely in larger meetings.' },
-  { icon: ShieldCheck, title: 'You decide who joins', text: 'Waiting room, mute everyone and per-person permissions.' },
-  { icon: Keyboard, title: 'Keyboard shortcuts', text: 'M to mute, V for camera, ? to see them all.' },
-  { icon: Video, title: 'Works on any phone', text: 'Large buttons and layouts made for one-handed use.' },
-];
 
 function buildInviteLink(roomId) {
   return typeof window === 'undefined' ? '' : `${window.location.origin}${buildMeetingPrejoinPath(roomId)}`;
 }
 
-function WorldPanel() {
+function WorldPanel({ progressRef }) {
   const rows = useWorldClockRows();
+  const [canUseWebGL] = useState(supportsWebGL);
 
   return (
     <section
       aria-label="Current time around the world"
       className="relative overflow-hidden rounded-[32px] bg-midnight text-white shadow-[0_40px_80px_-40px_rgba(21,23,47,0.75)] ring-1 ring-white/5 dark:bg-[#15183A]"
     >
-      <div className="relative mx-auto aspect-square w-full max-w-[420px] px-6 pt-4 motion-safe:animate-[fadeIn_900ms_ease-out_200ms_both]">
-        <CallGlobe cities={rows} className="h-full w-full" />
+      <div className="relative mx-auto aspect-square w-full max-w-[440px] px-4 pt-2 motion-safe:animate-[fadeIn_900ms_ease-out_200ms_both]">
+        {canUseWebGL ? (
+          <Suspense fallback={<CallGlobe cities={rows} className="h-full w-full" />}>
+            <Globe3D cities={rows} progressRef={progressRef} className="h-full w-full" />
+          </Suspense>
+        ) : (
+          <CallGlobe cities={rows} className="h-full w-full" />
+        )}
       </div>
 
       <div className="relative -mt-10 px-5 pb-5 sm:px-7 sm:pb-6">
@@ -251,6 +247,14 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
 function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
   const [laterRoomId, setLaterRoomId] = useState('');
   const [pendingAction, setPendingAction] = useState('');
+  const heroProgressRef = useRef(0);
+  const heroRef = useScrollProgress({
+    mode: 'exit',
+    reducedValue: 0,
+    onProgress: (progress) => {
+      heroProgressRef.current = progress;
+    },
+  });
 
   async function runCreate(action) {
     setPendingAction(action);
@@ -271,17 +275,37 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
 
   return (
     <SiteLayout>
-      <section className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24 lg:pt-10">
-        <div>
-          <h1 className="max-w-[13ch] font-display text-[44px] font-bold leading-[0.98] tracking-[-0.045em] motion-safe:animate-[riseIn_700ms_cubic-bezier(.2,.8,.3,1)_both] sm:text-[64px] lg:text-[76px]">
-            Meet anyone, in any time zone.
+      <section
+        ref={heroRef}
+        className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24 lg:pt-10"
+        style={{ '--p': 0 }}
+      >
+        <div
+          style={{
+            transform: 'translate3d(0, calc(var(--p) * -90px), 0)',
+            opacity: 'calc(1 - var(--p) * 0.9)',
+          }}
+        >
+          <h1 className="max-w-[13ch] font-display text-[44px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[64px] lg:text-[76px]">
+            <span className="sr-only">{HEADLINE}</span>
+            <span aria-hidden="true">
+              {HEADLINE.split(' ').map((word, index) => (
+                <span
+                  key={`${word}-${index}`}
+                  className="inline-block origin-bottom motion-safe:animate-[word-flip_900ms_cubic-bezier(.2,.8,.2,1)_both]"
+                  style={{ animationDelay: `${80 + index * 90}ms` }}
+                >
+                  {word}
+                  {'\u00A0'}
+                </span>
+              ))}
+            </span>
           </h1>
-          <div className="motion-safe:animate-[riseIn_700ms_cubic-bezier(.2,.8,.3,1)_120ms_both]">
+          <div className="motion-safe:animate-[riseIn_800ms_cubic-bezier(.2,.8,.3,1)_650ms_both]">
             <p className="mt-6 max-w-[34rem] text-lg leading-8 text-[#4A4F6E] dark:text-[#B4B8D4]">
               Start a video call in your browser and send the link. Clients and teammates join from their phone or
               laptop, wherever they are.
             </p>
-
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
@@ -315,59 +339,25 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
           </div>
         </div>
 
-        <WorldPanel />
-      </section>
-
-      <section id="how-it-works" className="scroll-mt-6 bg-white px-5 py-16 dark:bg-[#121533] sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-[1180px]">
-          <h2 className="max-w-[18ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">
-            From hello to face to face in three steps
-          </h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t-2 border-midnight pt-5 dark:border-white/80">
-                <span className="font-display text-[56px] font-bold leading-none tracking-[-0.05em] text-violet dark:text-[#A9A0FA]">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
-                <p className="mt-2 max-w-[28ch] text-[15px] leading-7 text-[#5A5F7D] dark:text-[#A9AECB]">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="px-5 py-16 sm:px-8 sm:py-24">
-        <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 className="max-w-[14ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">
-              Built for calls with clients
-            </h2>
-            <p className="mt-5 max-w-[28rem] text-[17px] leading-8 text-[#4A4F6E] dark:text-[#B4B8D4]">
-              Everything you need to present, discuss and decide, without asking anyone to install an app.
-            </p>
-            <Link
-              to="/pricing"
-              className="mt-6 inline-flex h-12 items-center rounded-2xl border border-[#D9DCEA] px-5 text-[15px] font-semibold transition-colors hover:border-[#C4C8DC] hover:bg-white dark:border-white/10 dark:hover:bg-white/[0.06]"
-            >
-              See what&apos;s included for free
-            </Link>
+        <div className="[perspective:1400px] motion-safe:animate-[riseIn_1000ms_cubic-bezier(.2,.8,.3,1)_300ms_both]">
+          <div
+            style={{
+              transform: 'rotateX(calc(var(--p) * 22deg)) scale(calc(1 - var(--p) * 0.08)) translate3d(0, calc(var(--p) * 60px), 0)',
+              transformOrigin: '50% 0%',
+            }}
+          >
+            <WorldPanel progressRef={heroProgressRef} />
           </div>
-          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-soft text-violet dark:bg-violet/20 dark:text-[#B9B4FF]">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="text-[17px] font-semibold">{title}</h3>
-                  <p className="mt-1 text-[15px] leading-6 text-[#5A5F7D] dark:text-[#A9AECB]">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
+
+      <CallScene3D />
+
+      <ScrollFillText text="No downloads. No sign-ups. No time limits. Just a link that works anywhere in the world." />
+
+      <FeatureRail />
+
+      <FinaleSection onStart={() => runCreate('now')} isStarting={isStartingMeeting} />
 
       {laterRoomId ? (
         <MeetingLinkDialog
