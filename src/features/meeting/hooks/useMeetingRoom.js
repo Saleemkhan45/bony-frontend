@@ -19,6 +19,7 @@ import {
   openRecordingInNewTab,
   triggerRecordingDownload,
 } from '../utils/recordingDownload';
+import { getMeetingSocketUrl } from '../services/apiClient';
 import { createMeetingRoomMessage } from '../services/messageApi';
 import { uploadMeetingRecording } from '../services/recordingApi';
 import { createMeetingSocketClient } from '../services/meetingSocketClient';
@@ -1454,7 +1455,7 @@ function useMeetingRoom(roomId) {
     }
 
     const socketClient = createMeetingSocketClient({
-      url: import.meta.env.VITE_MEETING_SOCKET_URL ?? import.meta.env.VITE_API_BASE_URL,
+      url: getMeetingSocketUrl(),
       auth: {
         token: meetingAuth.token,
       },

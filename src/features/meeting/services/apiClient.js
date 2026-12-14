@@ -1,10 +1,29 @@
 import { getStoredMeetingAccessToken } from '../utils/meetingAuth';
 
+// Used when no backend address is configured: the local backend in development,
+// otherwise the site's own origin.
+const LOCAL_BACKEND_URL = 'http://localhost:5000';
+
+function pickConfiguredUrl(...values) {
+  return values.map((value) => String(value ?? '').trim()).find(Boolean) ?? '';
+}
+
 export function getMeetingApiBaseUrl() {
+  const configuredUrl = pickConfiguredUrl(
+    import.meta.env.VITE_MEETING_API_URL,
+    import.meta.env.VITE_MEETING_SOCKET_URL,
+    import.meta.env.VITE_API_BASE_URL,
+  );
+  const fallbackUrl =
+    import.meta.env.DEV || typeof window === 'undefined' ? LOCAL_BACKEND_URL : window.location.origin;
+
+  return (configuredUrl || fallbackUrl).replace(/\/$/, '');
+}
+
+export function getMeetingSocketUrl() {
   return (
-    import.meta.env.VITE_MEETING_API_URL ??
-    import.meta.env.VITE_MEETING_SOCKET_URL ??
-    import.meta.env.VITE_API_BASE_URL
+    pickConfiguredUrl(import.meta.env.VITE_MEETING_SOCKET_URL, import.meta.env.VITE_API_BASE_URL) ||
+    getMeetingApiBaseUrl()
   ).replace(/\/$/, '');
 }
 
