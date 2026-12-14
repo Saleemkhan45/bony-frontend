@@ -27,8 +27,8 @@ import {
 import InlineSpinner from './InlineSpinner';
 
 const TONE_CLASSES = {
-  default: 'bg-[#3c4043] text-white hover:bg-[#4a4e51]',
-  off: 'bg-[#ea4335] text-white hover:bg-[#d33b2c]',
+  default: 'bg-[#262A4D] text-white hover:bg-[#30355C]',
+  off: 'bg-[#E5484D] text-white hover:bg-[#CF3A3F]',
   active: 'bg-[#c9c3ff] text-[#1b1464] hover:bg-[#b9b1ff]',
   ghost: 'bg-transparent text-white hover:bg-white/10',
 };
@@ -52,7 +52,7 @@ function RoundButton({
         disabled={disabled || isLoading}
         aria-label={label}
         aria-pressed={pressed}
-        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#202124] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
+        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
       >
         {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
         {badge > 0 ? (
@@ -63,7 +63,7 @@ function RoundButton({
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#e8eaed] px-2 py-1 text-xs font-medium text-[#202124] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
+        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#E1E4EF] px-2 py-1 text-xs font-medium text-[#15172F] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
       >
         {label}
       </span>
@@ -79,20 +79,20 @@ function MenuItem({ badge = 0, disabled = false, icon: Icon, isLoading = false, 
       disabled={disabled || isLoading}
       onClick={onClick}
       className={`flex min-h-[48px] w-full items-center gap-4 px-5 text-left text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:min-h-[44px] md:text-sm ${
-        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#202124] hover:bg-[#f1f3f4]'
+        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#15172F] hover:bg-[#EEF0F7]'
       }`}
     >
-      {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-[#5f6368]" />}
+      {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-[#5A5F7D]" />}
       <span className="flex-1">{label}</span>
       {badge > 0 ? (
-        <span className="rounded-full bg-[#6658f5] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
+        <span className="rounded-full bg-[#5B4BF5] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
       ) : null}
     </button>
   );
 }
 
 function MenuDivider() {
-  return <div className="my-1 h-px bg-[#e8eaed]" />;
+  return <div className="my-1 h-px bg-[#E1E4EF]" />;
 }
 
 function useClock() {
@@ -195,7 +195,7 @@ function MeetingControlBar({
   );
 
   return (
-    <footer className="relative z-30 shrink-0 bg-[#202124] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
+    <footer className="relative z-30 shrink-0 bg-[#15172F] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
         {/* Left: time | room code (tablet/desktop) */}
         <div className="hidden min-w-0 items-center gap-3 text-[15px] text-white md:flex">
@@ -258,13 +258,13 @@ function MeetingControlBar({
                   role="menu"
                   className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl bg-white pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-2xl md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
                 >
-                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#dadce0] md:hidden" />
+                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#D9DCEA] md:hidden" />
                   <div className="flex items-center justify-between px-5 pb-2 md:hidden">
-                    <p className="text-base font-medium text-[#202124]">Meeting options</p>
+                    <p className="text-base font-medium text-[#15172F]">Meeting options</p>
                     <button
                       type="button"
                       onClick={() => setIsMenuOpen(false)}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#5A5F7D] hover:bg-[#EEF0F7]"
                       aria-label="Close menu"
                     >
                       <X className="h-5 w-5" />
@@ -332,7 +332,7 @@ function MeetingControlBar({
                   {isModerator ? (
                     <>
                       <MenuDivider />
-                      <p className="px-5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-[#5f6368]">
+                      <p className="px-5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-[#5A5F7D]">
                         Host controls
                       </p>
                       <MenuItem
@@ -368,9 +368,9 @@ function MeetingControlBar({
                   />
                   <MenuItem icon={History} label="Meeting activity" onClick={runAndClose(() => onTogglePanel('history'))} />
                   <div className="px-5 pb-2 pt-3 md:hidden">
-                    <p className="flex items-center gap-2 text-sm text-[#5f6368]">
+                    <p className="flex items-center gap-2 text-sm text-[#5A5F7D]">
                       <Copy className="h-4 w-4" />
-                      Meeting code: <span className="font-medium text-[#202124]">{roomId}</span>
+                      Meeting code: <span className="font-medium text-[#15172F]">{roomId}</span>
                     </p>
                   </div>
                 </div>
@@ -382,7 +382,7 @@ function MeetingControlBar({
             type="button"
             onClick={onLeaveMeeting}
             aria-label="Leave call"
-            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#ea4335] text-white transition-colors hover:bg-[#d33b2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ea4335] focus-visible:ring-offset-2 focus-visible:ring-offset-[#202124] md:h-11 md:w-14 lg:h-12 lg:w-16"
+            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#E5484D] text-white transition-colors hover:bg-[#CF3A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] md:h-11 md:w-14 lg:h-12 lg:w-16"
             title="Leave call"
           >
             <PhoneOff className="h-5 w-5" />

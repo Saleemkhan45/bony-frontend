@@ -8,8 +8,8 @@ const MeetingRoutes = lazy(() => import('@/features/meeting/routes/MeetingRoutes
 function MeetingRouteFallback({ message = 'Loading meeting experience...' }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-white px-4 text-center">
-      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#e8e6ff] border-t-[#6658f5]" />
-      <p className="text-base text-[#3c4043]">{message}</p>
+      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5]" />
+      <p className="text-base text-[#262A4D]">{message}</p>
     </div>
   );
 }
@@ -117,15 +117,15 @@ function AppRoutes() {
           aria-live="polite"
         >
           <div className="flex flex-col items-center gap-4 text-center">
-            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#e8e6ff] border-t-[#6658f5]" />
-            <p className="text-base text-[#3c4043]">Creating your meeting…</p>
+            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5]" />
+            <p className="text-base text-[#262A4D]">Creating your meeting…</p>
           </div>
         </div>
       ) : null}
 
       {isHomeRoute && startMeetingError ? (
         <div
-          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#323232] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
+          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#262A4D] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
           role="alert"
         >
           <div className="min-w-0 flex-1">

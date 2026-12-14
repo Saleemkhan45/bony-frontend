@@ -12,7 +12,7 @@ function PreviewToggle({ enabled, label, offIcon: OffIcon, onIcon: OnIcon, onCli
       className={`inline-flex h-14 w-14 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
         enabled
           ? 'border-white/80 bg-transparent text-white hover:bg-white/15'
-          : 'border-transparent bg-[#ea4335] text-white hover:bg-[#d33b2c]'
+          : 'border-transparent bg-[#E5484D] text-white hover:bg-[#CF3A3F]'
       }`}
     >
       {enabled ? <OnIcon className="h-6 w-6" /> : <OffIcon className="h-6 w-6" />}
@@ -47,7 +47,7 @@ function PrejoinMediaPreview({
             : previewError || '';
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#202124] shadow-[0_2px_12px_rgba(60,64,67,0.25)] sm:aspect-video">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#15172F] shadow-[0_2px_12px_rgba(60,64,67,0.25)] sm:aspect-video">
       {showVideoPreview ? (
         <video
           ref={previewVideoRef}
@@ -61,7 +61,7 @@ function PrejoinMediaPreview({
           {isPreviewLoading ? (
             <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-white" />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#6658f5] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#5B4BF5] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
               {createInitials(displayName || 'You') || 'Y'}
             </div>
           )}
@@ -76,7 +76,7 @@ function PrejoinMediaPreview({
 
       {/* Live mic level, like Meet's three dots */}
       {audioEnabled ? (
-        <span className="absolute right-4 top-3 inline-flex h-8 w-8 items-center justify-center gap-[3px] rounded-full bg-[#6658f5]">
+        <span className="absolute right-4 top-3 inline-flex h-8 w-8 items-center justify-center gap-[3px] rounded-full bg-[#5B4BF5]">
           {[0.15, 0.35, 0.15].map((threshold, index) => (
             <span
               key={index}

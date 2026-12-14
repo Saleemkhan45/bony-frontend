@@ -271,7 +271,7 @@ function MeetingRoomPage() {
   }
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#202124] text-white">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#15172F] text-white">
       <AppLoader
         description={initializationDescription}
         isVisible={isRoomBootstrapping}
@@ -287,7 +287,7 @@ function MeetingRoomPage() {
           <p className="flex items-center gap-1.5 text-xs text-white/70">
             {isAnyRecordingActive ? (
               <span className="inline-flex items-center gap-1 text-[#f28b82]">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ea4335]" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#E5484D]" />
                 REC
               </span>
             ) : null}
@@ -302,7 +302,7 @@ function MeetingRoomPage() {
             aria-label={`People (${meetingRoom.participants.length})`}
           >
             <Users className="h-5 w-5" />
-            <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-[#3c4043] px-1 text-center text-[10px] font-bold leading-[18px]">
+            <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-[#262A4D] px-1 text-center text-[10px] font-bold leading-[18px]">
               {meetingRoom.participants.length}
             </span>
           </button>
@@ -338,7 +338,7 @@ function MeetingRoomPage() {
           {/* Alerts (top-center) */}
           <div className="absolute inset-x-0 top-2 z-30 mx-auto flex w-[min(100%-1rem,560px)] flex-col gap-2">
             {!isConnectionHealthy && !isRoomBootstrapping ? (
-              <div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[#3c4043] px-4 py-2 text-sm shadow-lg">
+              <div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[#262A4D] px-4 py-2 text-sm shadow-lg">
                 <WifiOff className="h-4 w-4 text-[#fdd663]" />
                 {meetingRoom.connectionLabel}
               </div>
@@ -348,7 +348,7 @@ function MeetingRoomPage() {
                 <button
                   type="button"
                   onClick={() => setAreAlertsDismissed(true)}
-                  className="absolute -right-1 -top-1 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#3c4043] text-white shadow-lg hover:bg-[#4a4e51]"
+                  className="absolute -right-1 -top-1 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#262A4D] text-white shadow-lg hover:bg-[#30355C]"
                   aria-label="Dismiss alerts"
                 >
                   <X className="h-4 w-4" />
@@ -384,7 +384,7 @@ function MeetingRoomPage() {
           </div>
 
           {shouldShowStageSkeleton ? (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#3c4043]/60">
+            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#262A4D]/60">
               <div className="flex flex-col items-center gap-3 text-white/70">
                 <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-[#8b80ff]" />
                 <p className="text-sm">Joining the call…</p>

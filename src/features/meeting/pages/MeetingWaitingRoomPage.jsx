@@ -1,4 +1,4 @@
-import { Video } from 'lucide-react';
+import BrandMark from '@/shared/ui/BrandMark';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import PermissionGate from '../components/PermissionGate';
@@ -32,42 +32,35 @@ function MeetingWaitingRoomPage() {
   const displayName = waitingRoom.participant?.userName ?? '';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-white text-[#202124]">
+    <div className="flex min-h-[100dvh] flex-col bg-haze text-[#15172F]">
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
-        <a href="/" className="flex items-center gap-2" aria-label="Bony home">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#6658f5] text-white">
-            <Video className="h-5 w-5" />
-          </span>
-          <span className="text-[22px] font-semibold tracking-tight text-[#3c4043]">
-            Bony <span className="font-normal text-[#5f6368]">Meet</span>
-          </span>
-        </a>
-        <span className="text-sm text-[#5f6368]">
-          Meeting code: <span className="font-medium text-[#202124]">{waitingRoom.roomId}</span>
+        <BrandMark />
+        <span className="text-sm text-[#5A5F7D]">
+          Meeting code: <span className="font-medium text-[#15172F]">{waitingRoom.roomId}</span>
         </span>
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 pb-20 text-center">
         {isDenied ? (
           <>
-            <h1 className="text-[28px] font-normal leading-9 sm:text-[32px]">You can&apos;t join this call</h1>
-            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5f6368]">
+            <h1 className="text-[28px] font-display font-bold tracking-[-0.035em] leading-9 sm:text-[32px]">You can&apos;t join this call</h1>
+            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D]">
               Someone in the call denied your request to join. You can return home and try again later.
             </p>
           </>
         ) : (
           <>
             <span
-              className="h-12 w-12 animate-spin rounded-full border-4 border-[#e8e6ff] border-t-[#6658f5]"
+              className="h-12 w-12 animate-spin rounded-full border-4 border-[#E2DEFF] border-t-[#5B4BF5]"
               role="status"
               aria-label="Waiting to be let in"
             />
-            <h1 className="mt-8 text-[28px] font-normal leading-9 sm:text-[32px]">Asking to join…</h1>
-            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5f6368]">
+            <h1 className="mt-8 text-[28px] font-display font-bold tracking-[-0.035em] leading-9 sm:text-[32px]">Asking to join…</h1>
+            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D]">
               You&apos;ll join the call when someone lets you in
               {displayName ? (
                 <>
-                  {' '}as <span className="font-medium text-[#202124]">{displayName}</span>
+                  {' '}as <span className="font-medium text-[#15172F]">{displayName}</span>
                 </>
               ) : null}
               .
@@ -94,10 +87,10 @@ function MeetingWaitingRoomPage() {
         <button
           type="button"
           onClick={handleLeave}
-          className={`mt-8 inline-flex h-12 items-center justify-center rounded-lg px-6 text-[15px] font-medium transition-colors ${
+          className={`mt-8 inline-flex h-12 items-center justify-center rounded-2xl px-6 text-[15px] font-medium transition-colors ${
             isDenied
-              ? 'bg-[#6658f5] text-white hover:bg-[#5848ee]'
-              : 'border border-[#dadce0] text-[#6658f5] hover:bg-[#f3f1ff]'
+              ? 'bg-[#5B4BF5] text-white hover:bg-[#4A3AE8]'
+              : 'border border-[#D9DCEA] text-[#5B4BF5] hover:bg-[#ECE9FF]'
           }`}
         >
           {isDenied ? 'Return to home screen' : 'Leave'}

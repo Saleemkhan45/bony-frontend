@@ -5,11 +5,17 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: '#18214d',
         accent: '#695cfb',
         mist: '#f8f7ff',
+        midnight: '#15172F',
+        dusk: '#262A4D',
+        haze: '#EEF0F7',
+        violet: { DEFAULT: '#5B4BF5', deep: '#4A3AE8', soft: '#ECE9FF' },
+        daylight: '#F5B43B',
       },
       keyframes: {
         fadeIn: {

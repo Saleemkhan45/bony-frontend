@@ -1,63 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Captions,
-  ChevronLeft,
-  ChevronRight,
   Copy,
-  Globe2,
-  Keyboard,
+  Hand,
   Link2,
   MessageSquare,
+  Moon,
   MonitorUp,
-  Plus,
   ShieldCheck,
   Smartphone,
+  Sun,
   Video,
   X,
 } from 'lucide-react';
-import {
-  mirrorflyVideoCalling,
-  whyChooseUsCallCollageUpscaled,
-  workflowCallCentreVideoCallWithCustomers,
-} from '@/assets/images';
+import BrandMark from '@/shared/ui/BrandMark';
 import { buildMeetingPrejoinPath, extractRoomIdFromInput } from '@/shared/utils/roomId';
 
 const MEETING_ID_PATTERN = /^[A-F0-9]{8}$/;
 
-const SLIDES = [
-  {
-    image: workflowCallCentreVideoCallWithCustomers,
-    title: 'Get a link you can share',
-    text: 'Click New meeting to get a link you can send to people you want to meet with.',
-  },
-  {
-    image: whyChooseUsCallCollageUpscaled,
-    title: 'See everyone together',
-    text: 'The video grid adjusts itself so everyone fits on screen, on a phone or a laptop.',
-  },
-  {
-    image: mirrorflyVideoCalling,
-    title: 'Meet from anywhere in the world',
-    text: 'Calls work across countries and networks, right in the browser. No app to install.',
-  },
+const WORLD_CITIES = [
+  { city: 'London', timeZone: 'Europe/London' },
+  { city: 'New York', timeZone: 'America/New_York' },
+  { city: 'Dubai', timeZone: 'Asia/Dubai' },
+  { city: 'Singapore', timeZone: 'Asia/Singapore' },
+  { city: 'Sydney', timeZone: 'Australia/Sydney' },
+];
+
+const STEPS = [
+  { title: 'Start a meeting', text: 'One click creates a private room. No sign-up, no download.' },
+  { title: 'Send the link', text: 'Share it on WhatsApp, email or anywhere. The link is the invitation.' },
+  { title: 'Talk face to face', text: 'People join from a phone or laptop in their own time zone.' },
 ];
 
 const FEATURES = [
-  { icon: Globe2, title: 'Join from anywhere', text: 'Works in any modern browser. Share a link and people join in one click.' },
-  { icon: Smartphone, title: 'Made for phones', text: 'Big, touch-friendly buttons and layouts that fit small screens.' },
-  { icon: MonitorUp, title: 'Share your screen', text: 'Present slides, documents or a browser tab to everyone in the call.' },
-  { icon: Captions, title: 'Captions & recording', text: 'Live captions, transcripts and recordings you can download later.' },
-  { icon: MessageSquare, title: 'Chat & raise hand', text: 'Send messages and raise your hand without interrupting the speaker.' },
-  { icon: ShieldCheck, title: 'Host controls', text: 'Waiting room, mute everyone and permissions keep meetings on track.' },
+  { icon: Smartphone, title: 'Works on any phone', text: 'Large buttons and layouts made for one-handed use.' },
+  { icon: MonitorUp, title: 'Share your screen', text: 'Walk a client through a design, a document or a website.' },
+  { icon: Captions, title: 'Live captions', text: 'Follow along in noisy places, then keep the transcript.' },
+  { icon: MessageSquare, title: 'Chat during the call', text: 'Drop links and notes without interrupting anyone.' },
+  { icon: Hand, title: 'Raise your hand', text: 'Ask to speak politely in larger meetings.' },
+  { icon: ShieldCheck, title: 'You decide who joins', text: 'Waiting room, mute everyone and per-person permissions.' },
 ];
 
-function useClock() {
+function getLocalTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+function cityFromTimeZone(timeZone) {
+  const lastPart = String(timeZone).split('/').pop() ?? '';
+  return lastPart.replace(/_/g, ' ') || 'Your city';
+}
+
+// Minutes the zone is ahead of UTC at the given moment.
+function getZoneOffsetMinutes(timeZone, date) {
+  try {
+    const zoned = new Date(date.toLocaleString('en-US', { timeZone }));
+    const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return Math.round((zoned - utc) / 60000);
+  } catch {
+    return 0;
+  }
+}
+
+function describeDifference(minutes) {
+  if (minutes === 0) {
+    return 'Same time as you';
+  }
+
+  const hours = Math.abs(minutes) / 60;
+  const label = Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+  return minutes > 0 ? `${label} ahead` : `${label} behind`;
+}
+
+function useNow(intervalMs = 15000) {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const intervalId = window.setInterval(() => setNow(new Date()), 30000);
+    const intervalId = window.setInterval(() => setNow(new Date()), intervalMs);
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [intervalMs]);
 
   return now;
 }
@@ -66,121 +90,86 @@ function buildInviteLink(roomId) {
   return typeof window === 'undefined' ? '' : `${window.location.origin}${buildMeetingPrejoinPath(roomId)}`;
 }
 
-function HomeHeader() {
-  const now = useClock();
-  const timeLabel = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const dateLabel = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+function WorldClockPanel() {
+  const now = useNow();
+  const localTimeZone = useMemo(getLocalTimeZone, []);
+
+  const rows = useMemo(() => {
+    const localOffset = getZoneOffsetMinutes(localTimeZone, now);
+    const others = WORLD_CITIES.filter((entry) => entry.timeZone !== localTimeZone);
+    const zones = [{ city: cityFromTimeZone(localTimeZone), timeZone: localTimeZone, isYou: true }, ...others.slice(0, 5)];
+
+    return zones.map((zone) => {
+      const hour = Number(
+        new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: zone.timeZone }).format(now),
+      );
+      const offset = getZoneOffsetMinutes(zone.timeZone, now);
+
+      return {
+        ...zone,
+        isDay: hour >= 7 && hour < 19,
+        isWorkingHours: hour >= 9 && hour < 18,
+        time: new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit', timeZone: zone.timeZone }).format(now),
+        difference: zone.isYou ? 'You' : describeDifference(offset - localOffset),
+      };
+    });
+  }, [localTimeZone, now]);
 
   return (
-    <header className="flex h-16 items-center justify-between px-4 sm:px-6">
-      <a href="/" className="flex items-center gap-2" aria-label="Bony home">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#6658f5] text-white">
-          <Video className="h-5 w-5" />
+    <section
+      aria-label="Current time around the world"
+      className="rounded-[28px] bg-midnight p-5 text-white shadow-[0_30px_60px_-30px_rgba(21,23,47,0.65)] sm:p-7"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">Right now, around the world</h2>
+        <span className="flex items-center gap-1.5 text-xs text-white/60">
+          <span className="h-1.5 w-1.5 rounded-full bg-daylight" aria-hidden="true" />
+          Live
         </span>
-        <span className="text-[22px] font-semibold tracking-tight text-[#3c4043]">
-          Bony <span className="font-normal text-[#5f6368]">Meet</span>
-        </span>
-      </a>
-      <p className="hidden text-[15px] text-[#5f6368] sm:block">
-        {timeLabel} • {dateLabel}
-      </p>
-    </header>
-  );
-}
+      </div>
 
-function NewMeetingMenu({ isBusy, onCreateForLater, onStartInstant }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
-
-    function handlePointerDown(event) {
-      if (!containerRef.current?.contains(event.target)) {
-        setIsOpen(false);
-      }
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
-
-  return (
-    <div ref={containerRef} className="relative w-full sm:w-auto">
-      <button
-        type="button"
-        disabled={isBusy}
-        onClick={() => setIsOpen((open) => !open)}
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#6658f5] px-5 text-[15px] font-medium text-white shadow-[0_1px_3px_rgba(60,64,67,0.3)] transition-colors hover:bg-[#5848ee] disabled:cursor-wait disabled:bg-[#a59cf8] sm:w-auto"
-      >
-        {isBusy ? (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-        ) : (
-          <Video className="h-5 w-5" />
-        )}
-        {isBusy ? 'Creating…' : 'New meeting'}
-      </button>
-
-      {isOpen ? (
-        <div
-          role="menu"
-          className="absolute left-0 top-[calc(100%+6px)] z-30 w-full min-w-[280px] overflow-hidden rounded-lg bg-white py-2 shadow-[0_4px_16px_rgba(60,64,67,0.28)] sm:w-auto"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setIsOpen(false);
-              onCreateForLater();
-            }}
-            className="flex min-h-[48px] w-full items-center gap-4 px-4 text-left text-[15px] text-[#3c4043] hover:bg-[#f1f3f4]"
-          >
-            <Link2 className="h-5 w-5 text-[#5f6368]" />
-            Create a meeting for later
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setIsOpen(false);
-              onStartInstant();
-            }}
-            className="flex min-h-[48px] w-full items-center gap-4 px-4 text-left text-[15px] text-[#3c4043] hover:bg-[#f1f3f4]"
-          >
-            <Plus className="h-5 w-5 text-[#5f6368]" />
-            Start an instant meeting
-          </button>
-        </div>
-      ) : null}
-    </div>
+      <ul className="mt-5 divide-y divide-white/10">
+        {rows.map((row) => (
+          <li key={row.timeZone} className="flex items-center gap-3 py-3 sm:gap-4">
+            <span
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                row.isDay ? 'bg-daylight/15 text-daylight' : 'bg-white/[0.08] text-[#B9B4FF]'
+              }`}
+              aria-hidden="true"
+            >
+              {row.isDay ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-medium">{row.city}</p>
+              <p className={`text-[13px] ${row.isYou ? 'text-daylight' : 'text-white/55'}`}>
+                {row.difference}
+                {!row.isYou && row.isWorkingHours ? ', working hours' : ''}
+              </p>
+            </div>
+            <p
+              className={`font-display text-[26px] font-semibold tabular-nums tracking-[-0.03em] sm:text-[30px] ${
+                row.isDay ? 'text-white' : 'text-white/70'
+              }`}
+            >
+              {row.time}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function JoinByCodeForm({ onJoin }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
-  const hasValue = value.trim().length > 0;
 
   function handleSubmit(event) {
     event.preventDefault();
     const roomId = extractRoomIdFromInput(value);
 
     if (!MEETING_ID_PATTERN.test(roomId)) {
-      setError('Check the code: it has 8 letters and numbers, like E76E02C1. You can also paste the invite link.');
+      setError('That code doesn’t look right. Codes have 8 letters and numbers, like E76E02C1, or paste the full invite link.');
       return;
     }
 
@@ -189,115 +178,44 @@ function JoinByCodeForm({ onJoin }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full sm:w-auto sm:flex-1">
-      <div className="flex items-center gap-2">
-        <label className="relative flex-1">
-          <span className="sr-only">Enter a code or link</span>
-          <Keyboard className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5f6368]" />
-          <input
-            type="text"
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value);
-              if (error) {
-                setError('');
-              }
-            }}
-            placeholder="Enter a code or link"
-            autoComplete="off"
-            spellCheck="false"
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'join-code-error' : undefined}
-            className={`h-12 w-full rounded-lg border bg-white pl-11 pr-3 text-base text-[#202124] outline-none transition placeholder:text-[#5f6368] focus:border-[#6658f5] focus:ring-1 focus:ring-[#6658f5] ${
-              error ? 'border-[#d93025]' : 'border-[#80868b]'
-            }`}
-          />
-        </label>
+    <form onSubmit={handleSubmit} className="mt-7 max-w-[30rem]">
+      <label htmlFor="join-code" className="text-sm font-medium text-[#2C3052]">
+        Got a meeting code or link?
+      </label>
+      <div className="mt-2 flex items-stretch gap-2">
+        <input
+          id="join-code"
+          type="text"
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value);
+            if (error) {
+              setError('');
+            }
+          }}
+          placeholder="E76E02C1 or invite link"
+          autoComplete="off"
+          spellCheck="false"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'join-code-error' : undefined}
+          className={`h-12 min-w-0 flex-1 rounded-2xl border bg-white px-4 text-base text-midnight outline-none transition placeholder:text-[#9A9FB8] focus:border-violet focus:ring-2 focus:ring-violet/25 ${
+            error ? 'border-[#E5484D]' : 'border-[#D9DCEA]'
+          }`}
+        />
         <button
           type="submit"
-          disabled={!hasValue}
-          className="h-12 shrink-0 rounded-lg px-4 text-[15px] font-medium text-[#6658f5] transition-colors hover:bg-[#f3f1ff] disabled:text-[#9aa0a6] disabled:hover:bg-transparent"
+          disabled={!value.trim()}
+          className="h-12 shrink-0 rounded-2xl bg-midnight px-5 text-[15px] font-semibold text-white transition-colors hover:bg-dusk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:bg-[#C9CCDB]"
         >
           Join
         </button>
       </div>
       {error ? (
-        <p id="join-code-error" className="mt-2 text-sm text-[#d93025]">
+        <p id="join-code-error" className="mt-2 text-sm text-[#C9373C]">
           {error}
         </p>
       ) : null}
     </form>
-  );
-}
-
-function IllustrationCarousel() {
-  const [index, setIndex] = useState(0);
-  const slide = SLIDES[index];
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return undefined;
-    }
-
-    const timeoutId = window.setTimeout(() => setIndex((current) => (current + 1) % SLIDES.length), 6000);
-    return () => window.clearTimeout(timeoutId);
-  }, [index]);
-
-  function go(step) {
-    setIndex((current) => (current + step + SLIDES.length) % SLIDES.length);
-  }
-
-  return (
-    <section aria-roledescription="carousel" aria-label="What you can do with Bony" className="flex w-full flex-col items-center text-center">
-      <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous slide"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4]"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-        <div className="aspect-square w-full max-w-[300px] overflow-hidden rounded-full bg-[#f3f1ff] sm:max-w-[330px]">
-          <img
-            key={slide.image}
-            src={slide.image}
-            alt=""
-            className="h-full w-full object-cover motion-safe:animate-[fadeIn_400ms_ease-out]"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next slide"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4]"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      </div>
-
-      <div aria-live="polite" className="mt-6 min-h-[96px] max-w-[360px] px-4">
-        <h2 className="text-2xl font-normal text-[#202124]">{slide.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-[#5f6368]">{slide.text}</p>
-      </div>
-
-      <div className="mt-3 flex items-center gap-2">
-        {SLIDES.map((item, dotIndex) => (
-          <button
-            key={item.title}
-            type="button"
-            onClick={() => setIndex(dotIndex)}
-            aria-label={`Show slide ${dotIndex + 1}`}
-            aria-current={dotIndex === index}
-            className="inline-flex h-6 w-6 items-center justify-center"
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full transition-colors ${dotIndex === index ? 'bg-[#6658f5]' : 'bg-[#dadce0]'}`}
-            />
-          </button>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -328,7 +246,7 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-midnight/50 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="meeting-link-title"
@@ -338,44 +256,48 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
         }
       }}
     >
-      <div className="w-full max-w-[440px] rounded-t-2xl bg-white p-6 shadow-[0_24px_38px_rgba(0,0,0,0.14)] sm:rounded-2xl">
+      <div className="w-full max-w-[460px] rounded-t-[28px] bg-white p-6 shadow-[0_30px_60px_-20px_rgba(21,23,47,0.45)] sm:rounded-[28px] sm:p-7">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="meeting-link-title" className="text-[22px] font-normal text-[#202124]">
-            Here&apos;s the link to your meeting
+          <h2 id="meeting-link-title" className="font-display text-2xl font-semibold tracking-[-0.02em] text-midnight">
+            Your meeting link is ready
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+            className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5A5F7D] hover:bg-haze"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-3 text-sm leading-6 text-[#5f6368]">
-          Copy this link and send it to people you want to meet with. Save it so you can join later too.
+        <p className="mt-2 text-[15px] leading-6 text-[#5A5F7D]">
+          Send it to the people you&apos;re meeting. Anyone with the link can ask to join, now or later.
         </p>
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#f1f3f4] py-1.5 pl-4 pr-1.5">
-          <p className="min-w-0 flex-1 truncate text-[15px] text-[#202124]">{inviteLink}</p>
+        <div className="mt-5 flex items-center gap-2 rounded-2xl bg-haze py-1.5 pl-4 pr-1.5">
+          <p className="min-w-0 flex-1 truncate text-[15px] text-midnight">{inviteLink}</p>
           <button
             type="button"
             onClick={handleCopy}
-            aria-label="Copy meeting link"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#e3e3e3]"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-midnight shadow-[0_1px_2px_rgba(21,23,47,0.12)] hover:bg-[#F7F8FC]"
           >
-            <Copy className="h-5 w-5" />
+            <Copy className="h-4 w-4" />
+            {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
-        <p className="mt-2 h-5 text-sm text-[#188038]" aria-live="polite">
-          {copied ? 'Link copied' : ''}
-        </p>
-        <div className="mt-3 flex justify-end">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-12 rounded-2xl px-5 text-[15px] font-semibold text-[#2C3052] hover:bg-haze"
+          >
+            Done
+          </button>
           <button
             type="button"
             onClick={onJoinNow}
-            className="inline-flex h-11 items-center rounded-full bg-[#6658f5] px-6 text-[15px] font-medium text-white hover:bg-[#5848ee]"
+            className="h-12 rounded-2xl bg-violet px-6 text-[15px] font-semibold text-white hover:bg-violet-deep"
           >
-            Join now
+            Join the meeting now
           </button>
         </div>
       </div>
@@ -385,82 +307,133 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
 
 function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
   const [laterRoomId, setLaterRoomId] = useState('');
+  const [pendingAction, setPendingAction] = useState('');
 
-  async function handleStartInstant() {
+  async function runCreate(action) {
+    setPendingAction(action);
     const roomId = await onCreateRoom();
-    if (roomId) {
+    setPendingAction('');
+
+    if (!roomId) {
+      return;
+    }
+
+    if (action === 'later') {
+      setLaterRoomId(roomId);
+    } else {
       onJoinRoom(roomId);
     }
   }
 
-  async function handleCreateForLater() {
-    const roomId = await onCreateRoom();
-    if (roomId) {
-      setLaterRoomId(roomId);
-    }
-  }
-
   return (
-    <div className="min-h-[100dvh] bg-white text-[#202124]">
-      <HomeHeader />
+    <div className="min-h-[100dvh] bg-haze text-midnight">
+      <header className="mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
+        <BrandMark />
+        <a
+          href="#how-it-works"
+          className="rounded-full px-4 py-2.5 text-sm font-medium text-[#2C3052] hover:bg-white"
+        >
+          How it works
+        </a>
+      </header>
 
       <main>
-        <section className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-12 px-5 pb-14 pt-8 sm:px-8 lg:min-h-[calc(100dvh-4rem)] lg:flex-row lg:gap-16 lg:pb-20 lg:pt-0">
-          <div className="w-full max-w-[580px] text-center lg:flex-1 lg:text-left">
-            <h1 className="text-[32px] font-normal leading-[1.2] tracking-[-0.01em] text-[#202124] sm:text-[44px] sm:leading-[1.15]">
-              Video calls and meetings for everyone
+        <section className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-12">
+          <div>
+            <h1 className="max-w-[13ch] font-display text-[44px] font-bold leading-[0.98] tracking-[-0.045em] text-midnight sm:text-[64px] lg:text-[76px]">
+              Meet anyone, in any time zone.
             </h1>
-            <p className="mx-auto mt-4 max-w-[30rem] text-lg leading-7 text-[#5f6368] lg:mx-0">
-              Connect, collaborate and celebrate from anywhere with Bony. Free, secure and works on any device.
+            <p className="mt-6 max-w-[34rem] text-lg leading-8 text-[#4A4F6E]">
+              Start a video call in your browser and send the link. Clients and teammates join from their phone or
+              laptop, wherever they are.
             </p>
 
-            <div className="mt-8 flex flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:items-start">
-              <NewMeetingMenu
-                isBusy={isStartingMeeting}
-                onCreateForLater={handleCreateForLater}
-                onStartInstant={handleStartInstant}
-              />
-              <JoinByCodeForm onJoin={onJoinRoom} />
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                disabled={isStartingMeeting}
+                onClick={() => runCreate('now')}
+                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-violet px-7 text-base font-semibold text-white shadow-[0_14px_30px_-14px_rgba(91,75,245,0.8)] transition-colors hover:bg-violet-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+              >
+                {pendingAction === 'now' ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                ) : (
+                  <Video className="h-5 w-5" />
+                )}
+                Start a meeting
+              </button>
+              <button
+                type="button"
+                disabled={isStartingMeeting}
+                onClick={() => runCreate('later')}
+                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl border border-[#D9DCEA] bg-white px-6 text-base font-semibold text-midnight transition-colors hover:border-[#C4C8DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+              >
+                {pendingAction === 'later' ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-violet/30 border-t-violet" />
+                ) : (
+                  <Link2 className="h-5 w-5 text-violet" />
+                )}
+                Get a link for later
+              </button>
             </div>
 
-            <div className="mt-8 border-t border-[#dadce0] pt-5 text-sm text-[#5f6368]">
-              <a href="#features" className="font-medium text-[#6658f5] hover:underline">
-                Learn more
-              </a>{' '}
-              about what you can do with Bony
-            </div>
+            <JoinByCodeForm onJoin={onJoinRoom} />
           </div>
 
-          <div className="w-full lg:flex-1">
-            <IllustrationCarousel />
+          <WorldClockPanel />
+        </section>
+
+        <section id="how-it-works" className="scroll-mt-6 bg-white px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-[1180px]">
+            <h2 className="max-w-[18ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">
+              From hello to face to face in three steps
+            </h2>
+            <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="border-t-2 border-midnight pt-5">
+                  <span className="font-display text-[56px] font-bold leading-none tracking-[-0.05em] text-violet">
+                    {index + 1}
+                  </span>
+                  <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
+                  <p className="mt-2 max-w-[28ch] text-[15px] leading-7 text-[#5A5F7D]">{step.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section id="features" className="scroll-mt-4 bg-[#f8f9fa] px-5 py-14 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-[1100px]">
-            <h2 className="text-center text-[28px] font-normal text-[#202124] sm:text-[36px]">
-              Everything you need for great meetings
-            </h2>
-            <p className="mx-auto mt-3 max-w-[36rem] text-center text-base leading-7 text-[#5f6368]">
-              Simple enough for anyone, powerful enough for your team and clients.
-            </p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="max-w-[14ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">
+                Built for calls with clients
+              </h2>
+              <p className="mt-5 max-w-[28rem] text-[17px] leading-8 text-[#4A4F6E]">
+                Everything you need to present, discuss and decide, without asking anyone to install an app.
+              </p>
+            </div>
+            <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
               {FEATURES.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="rounded-2xl border border-[#e8eaed] bg-white p-6">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#f3f1ff] text-[#6658f5]">
+                <li key={title} className="flex gap-4">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-soft text-violet">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h3 className="mt-4 text-lg font-medium text-[#202124]">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-[#5f6368]">{text}</p>
-                </div>
+                  <div>
+                    <h3 className="text-[17px] font-semibold">{title}</h3>
+                    <p className="mt-1 text-[15px] leading-6 text-[#5A5F7D]">{text}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#e8eaed] px-5 py-6 text-center text-sm text-[#5f6368] sm:px-8">
-        © {new Date().getFullYear()} Bony Meet · Video calls for everyone
+      <footer className="bg-midnight px-5 py-10 text-white sm:px-8">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <BrandMark tone="light" />
+          <p className="text-sm text-white/60">Video calls that work across borders. © {new Date().getFullYear()} Bony</p>
+        </div>
       </footer>
 
       {laterRoomId ? (

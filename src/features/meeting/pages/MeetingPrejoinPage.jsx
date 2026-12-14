@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, RefreshCw, Settings2, Video } from 'lucide-react';
+import BrandMark from '@/shared/ui/BrandMark';
+import { Copy, RefreshCw, Settings2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLoader from '../components/AppLoader';
 import InlineSpinner from '../components/InlineSpinner';
@@ -95,7 +96,7 @@ function MeetingPrejoinPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white text-[#202124]">
+    <div className="min-h-[100dvh] bg-haze text-[#15172F]">
       <AppLoader
         description="Connecting live collaboration and restoring your room permissions before entry."
         isVisible={joinState.loading}
@@ -103,16 +104,9 @@ function MeetingPrejoinPage() {
       />
 
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
-        <a href="/" className="flex items-center gap-2" aria-label="Bony home">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#6658f5] text-white">
-            <Video className="h-5 w-5" />
-          </span>
-          <span className="text-[22px] font-semibold tracking-tight text-[#3c4043]">
-            Bony <span className="font-normal text-[#5f6368]">Meet</span>
-          </span>
-        </a>
-        <span className="hidden text-sm text-[#5f6368] sm:block">
-          Meeting code: <span className="font-medium text-[#202124]">{prejoin.roomId}</span>
+        <BrandMark />
+        <span className="hidden text-sm text-[#5A5F7D] sm:block">
+          Meeting code: <span className="font-medium text-[#15172F]">{prejoin.roomId}</span>
         </span>
       </header>
 
@@ -136,7 +130,7 @@ function MeetingPrejoinPage() {
               type="button"
               onClick={() => setShowDeviceSettings((open) => !open)}
               aria-expanded={showDeviceSettings}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[#dadce0] px-4 text-sm font-medium text-[#3c4043] transition-colors hover:bg-[#f1f3f4]"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D9DCEA] px-4 text-sm font-medium text-[#262A4D] transition-colors hover:bg-[#EEF0F7]"
             >
               <Settings2 className="h-4 w-4" />
               Check audio & video
@@ -146,7 +140,7 @@ function MeetingPrejoinPage() {
               onClick={() => {
                 void prejoin.refreshDevices();
               }}
-              className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#6658f5] transition-colors hover:bg-[#f3f1ff]"
+              className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#5B4BF5] transition-colors hover:bg-[#ECE9FF]"
             >
               <RefreshCw className="h-4 w-4" />
               Refresh devices
@@ -154,7 +148,7 @@ function MeetingPrejoinPage() {
           </div>
 
           {showDeviceSettings ? (
-            <div className="mt-3 grid gap-4 rounded-2xl border border-[#dadce0] p-4 sm:grid-cols-2">
+            <div className="mt-3 grid gap-4 rounded-2xl border border-[#D9DCEA] p-4 sm:grid-cols-2">
               <DeviceSelectorRow
                 label="Microphone"
                 value={prejoin.selectedMicrophoneId}
@@ -174,13 +168,13 @@ function MeetingPrejoinPage() {
         </div>
 
         <div className="flex w-full max-w-[440px] flex-col items-center text-center lg:flex-1">
-          <h1 className="text-[28px] font-normal leading-9 text-[#202124] sm:text-[32px]">Ready to join?</h1>
-          <p className="mt-2 text-sm text-[#5f6368]">
-            Meeting code <span className="font-medium text-[#202124]">{prejoin.roomId}</span>
+          <h1 className="text-[34px] font-display font-bold tracking-[-0.035em] leading-[1.05] text-[#15172F] sm:text-[44px]">Ready to join?</h1>
+          <p className="mt-2 text-sm text-[#5A5F7D]">
+            Meeting code <span className="font-medium text-[#15172F]">{prejoin.roomId}</span>
           </p>
 
           <label className="mt-6 block w-full text-left">
-            <span className="mb-1.5 block text-sm font-medium text-[#3c4043]">Your name</span>
+            <span className="mb-1.5 block text-sm font-medium text-[#262A4D]">Your name</span>
             <input
               type="text"
               value={prejoin.displayName}
@@ -192,11 +186,11 @@ function MeetingPrejoinPage() {
               }}
               placeholder="What's your name?"
               autoComplete="name"
-              className={`h-14 w-full rounded-lg border bg-white px-4 text-base text-[#202124] outline-none transition placeholder:text-[#80868b] focus:border-[#6658f5] focus:ring-2 focus:ring-[#6658f5]/25 ${
-                prejoin.formError ? 'border-[#d93025]' : 'border-[#dadce0]'
+              className={`h-14 w-full rounded-2xl border bg-white px-4 text-base text-[#15172F] outline-none transition placeholder:text-[#9A9FB8] focus:border-[#5B4BF5] focus:ring-2 focus:ring-[#5B4BF5]/25 ${
+                prejoin.formError ? 'border-[#E5484D]' : 'border-[#D9DCEA]'
               }`}
             />
-            {prejoin.formError ? <p className="mt-1.5 text-sm text-[#d93025]">{prejoin.formError}</p> : null}
+            {prejoin.formError ? <p className="mt-1.5 text-sm text-[#E5484D]">{prejoin.formError}</p> : null}
           </label>
 
           {previewNeedsRecovery ? (
@@ -225,7 +219,7 @@ function MeetingPrejoinPage() {
             type="button"
             disabled={joinState.loading}
             onClick={handleJoinNow}
-            className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#6658f5] px-8 text-base font-medium text-white shadow-[0_1px_3px_rgba(60,64,67,0.3)] transition-colors hover:bg-[#5848ee] disabled:cursor-not-allowed disabled:bg-[#a59cf8] sm:w-auto sm:min-w-[200px]"
+            className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#5B4BF5] px-8 text-base font-medium text-white shadow-[0_1px_3px_rgba(60,64,67,0.3)] transition-colors hover:bg-[#4A3AE8] disabled:cursor-not-allowed disabled:bg-[#A9A0FA] sm:w-auto sm:min-w-[200px]"
           >
             {joinState.loading ? (
               <>
@@ -240,7 +234,7 @@ function MeetingPrejoinPage() {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="mt-3 inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#6658f5] transition-colors hover:bg-[#f3f1ff]"
+            className="mt-3 inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#5B4BF5] transition-colors hover:bg-[#ECE9FF]"
           >
             <Copy className="h-4 w-4" />
             {linkCopied ? 'Link copied!' : 'Copy invite link'}

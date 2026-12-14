@@ -36,7 +36,7 @@ function AppLoader({
         <div className="flex items-start gap-5">
           <div className="relative inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#d9dcff] bg-[radial-gradient(circle_at_30%_25%,#f7f8ff_10%,#eef1ff_70%)] shadow-[0_14px_34px_rgba(102,88,245,0.14)]">
             <span className="absolute inset-[9px] rounded-full border border-[#e8ebfb] bg-white" />
-            <span className="absolute inset-0 rounded-full border-[2px] border-transparent border-t-[#6658f5] border-r-[#8ca7ff] animate-spin [animation-duration:1.7s]" />
+            <span className="absolute inset-0 rounded-full border-[2px] border-transparent border-t-[#5B4BF5] border-r-[#8ca7ff] animate-spin [animation-duration:1.7s]" />
           </div>
 
           <div className="min-w-0 flex-1">
