@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, RefreshCw, Settings2 } from 'lucide-react';
+import { Copy, RefreshCw, Settings2, Video } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLoader from '../components/AppLoader';
 import InlineSpinner from '../components/InlineSpinner';
@@ -102,9 +102,14 @@ function MeetingPrejoinPage() {
         title="Joining your meeting..."
       />
 
-      <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
-        <a href="/" className="text-xl font-extrabold tracking-tight text-[#142459] sm:text-2xl">
-          Bony<span className="text-[#6658f5]">.</span>
+      <header className="flex h-16 items-center justify-between px-4 sm:px-6">
+        <a href="/" className="flex items-center gap-2" aria-label="Bony home">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#6658f5] text-white">
+            <Video className="h-5 w-5" />
+          </span>
+          <span className="text-[22px] font-semibold tracking-tight text-[#3c4043]">
+            Bony <span className="font-normal text-[#5f6368]">Meet</span>
+          </span>
         </a>
         <span className="hidden text-sm text-[#5f6368] sm:block">
           Meeting code: <span className="font-medium text-[#202124]">{prejoin.roomId}</span>

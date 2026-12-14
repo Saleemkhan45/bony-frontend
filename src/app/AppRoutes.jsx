@@ -1,19 +1,15 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import Navbar from '@/features/home/components/Navbar';
-import useHomePageContent from '@/features/home/hooks/useHomePageContent';
-import HomePage from '@/features/home/pages';
-import MainLayout from '@/layouts/MainLayout';
-import { Container } from '@/shared/ui/Container';
+import MeetHomePage from '@/features/home/pages/MeetHomePage';
 import { buildMeetingPrejoinPath } from '@/shared/utils/roomId';
 
-const JoinMeetingModal = lazy(() => import('@/features/home/components/JoinMeetingModal'));
 const MeetingRoutes = lazy(() => import('@/features/meeting/routes/MeetingRoutes'));
 
 function MeetingRouteFallback({ message = 'Loading meeting experience...' }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--meeting-bg)] px-4 text-center text-[var(--meeting-text)]">
-      <p className="text-sm font-semibold tracking-tight">{message}</p>
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-white px-4 text-center">
+      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#e8e6ff] border-t-[#6658f5]" />
+      <p className="text-base text-[#3c4043]">{message}</p>
     </div>
   );
 }
@@ -23,25 +19,19 @@ function AppRoutes() {
   const location = useLocation();
   const startMeetingModuleRef = useRef(null);
   const startMeetingInFlightRef = useRef(false);
-  const [isJoinMeetingOpen, setIsJoinMeetingOpen] = useState(false);
   const [isStartingMeeting, setIsStartingMeeting] = useState(false);
   const [startMeetingError, setStartMeetingError] = useState('');
-  const {
-    heroContent,
-    navigationLinks,
-    navbarAction,
-  } = useHomePageContent();
 
-  function openJoinMeetingModal() {
-    setIsJoinMeetingOpen(true);
-  }
+  useEffect(() => {
+    if (!startMeetingError) {
+      return undefined;
+    }
 
-  function closeJoinMeetingModal() {
-    setIsJoinMeetingOpen(false);
-  }
+    const timeoutId = window.setTimeout(() => setStartMeetingError(''), 8000);
+    return () => window.clearTimeout(timeoutId);
+  }, [startMeetingError]);
 
-  function handleJoinMeeting(meetingId) {
-    closeJoinMeetingModal();
+  function handleJoinRoom(meetingId) {
     navigate(buildMeetingPrejoinPath(meetingId));
   }
 
@@ -55,27 +45,15 @@ function AppRoutes() {
     return module;
   }
 
-  async function handleHeroAction(action, event) {
-    if (action.actionId === 'join-meeting') {
-      event.preventDefault();
-      openJoinMeetingModal();
-      return;
-    }
-
-    if (action.actionId !== 'start-meeting') {
-      return;
-    }
-
-    event.preventDefault();
-
+  // Creates a room on the backend and returns its ID, or '' when it fails.
+  async function handleCreateRoom() {
     if (startMeetingInFlightRef.current) {
-      return;
+      return '';
     }
 
     startMeetingInFlightRef.current = true;
     setStartMeetingError('');
     setIsStartingMeeting(true);
-    console.info('[home] Start Meeting clicked');
 
     let startMeetingModule = null;
 
@@ -84,7 +62,7 @@ function AppRoutes() {
       const { roomId } = await startMeetingModule.startMeetingFromHome({
         timeoutMs: 15000,
       });
-      navigate(buildMeetingPrejoinPath(roomId));
+      return roomId;
     } catch (error) {
       console.error('[home] Unable to create meeting room', {
         message: error.message,
@@ -94,13 +72,12 @@ function AppRoutes() {
         error,
       });
 
-      if (startMeetingModule?.extractStartMeetingErrorMessage) {
-        setStartMeetingError(startMeetingModule.extractStartMeetingErrorMessage(error));
-      } else {
-        setStartMeetingError(
-          error?.message ?? 'Unable to create a meeting right now. Please try again.',
-        );
-      }
+      setStartMeetingError(
+        startMeetingModule?.extractStartMeetingErrorMessage
+          ? startMeetingModule.extractStartMeetingErrorMessage(error)
+          : error?.message ?? 'Unable to create a meeting right now. Please try again.',
+      );
+      return '';
     } finally {
       startMeetingInFlightRef.current = false;
       setIsStartingMeeting(false);
@@ -114,21 +91,13 @@ function AppRoutes() {
       <Routes>
         <Route
           path="/"
-          element={
-            <MainLayout
-              header={
-                <Container className="pt-5">
-                  <Navbar links={navigationLinks} action={navbarAction} />
-                </Container>
-              }
-            >
-              <HomePage
-                heroContent={heroContent}
-                isStartMeetingLoading={isStartingMeeting}
-                onHeroAction={handleHeroAction}
-              />
-            </MainLayout>
-          }
+          element={(
+            <MeetHomePage
+              isStartingMeeting={isStartingMeeting}
+              onCreateRoom={handleCreateRoom}
+              onJoinRoom={handleJoinRoom}
+            />
+          )}
         />
         <Route
           path="/meeting/*"
@@ -141,44 +110,36 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {isHomeRoute ? (
-        <>
-          {isJoinMeetingOpen ? (
-            <Suspense fallback={null}>
-              <JoinMeetingModal
-                isOpen={isJoinMeetingOpen}
-                onClose={closeJoinMeetingModal}
-                onJoin={handleJoinMeeting}
-              />
-            </Suspense>
-          ) : null}
+      {isHomeRoute && isStartingMeeting ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-white/70 px-4"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex flex-col items-center gap-4 text-center">
+            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#e8e6ff] border-t-[#6658f5]" />
+            <p className="text-base text-[#3c4043]">Creating your meeting…</p>
+          </div>
+        </div>
+      ) : null}
 
-          {isStartingMeeting ? (
-            <div
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(245,244,250,0.68)] px-4 backdrop-blur-sm"
-              role="status"
-              aria-live="polite"
-              aria-label="Starting meeting"
-            >
-              <div className="w-full max-w-sm rounded-[26px] border border-[var(--meeting-border)] bg-white/96 px-6 py-7 text-center shadow-[0_24px_60px_rgba(20,36,89,0.16)]">
-                <div className="mx-auto h-11 w-11 animate-spin rounded-full border-2 border-[#d8dcff] border-t-[var(--meeting-accent)]" />
-                <p className="mt-4 text-sm font-semibold tracking-tight text-[var(--meeting-text)]">
-                  Creating meeting...
-                </p>
-                <p className="mt-1.5 text-xs text-[var(--meeting-muted)]">
-                  Creating room and preparing your pre-join setup.
-                </p>
-              </div>
-            </div>
-          ) : null}
-
-          {startMeetingError ? (
-            <div className="fixed inset-x-4 bottom-5 z-50 mx-auto max-w-xl rounded-2xl border border-[#ffd1d1] bg-white/95 px-4 py-3 shadow-[0_18px_36px_rgba(140,24,24,0.12)] backdrop-blur" role="alert">
-              <p className="text-sm font-semibold text-[#991b1b]">Unable to start meeting</p>
-              <p className="mt-1 text-sm text-[#7f1d1d]">{startMeetingError}</p>
-            </div>
-          ) : null}
-        </>
+      {isHomeRoute && startMeetingError ? (
+        <div
+          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#323232] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
+          role="alert"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Couldn&apos;t start the meeting</p>
+            <p className="mt-0.5 text-sm text-white/80">{startMeetingError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStartMeetingError('')}
+            className="-my-1 h-9 shrink-0 rounded px-3 text-sm font-medium text-[#c9c3ff] hover:bg-white/10"
+          >
+            Dismiss
+          </button>
+        </div>
       ) : null}
     </>
   );
