@@ -30,8 +30,8 @@ function TabButton({ active, badgeCount = 0, label, onClick }) {
       onClick={onClick}
       className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
         active
-          ? 'border-transparent bg-[#DCE3FF] text-[#2F45C9]'
-          : 'border-[#D9DCEA] text-[#151B36] hover:bg-[#EEF0F7]'
+          ? 'border-transparent bg-daylight/15 text-daylight'
+          : 'border-white/10 text-white/85 hover:bg-white/[0.06]'
       }`}
     >
       {label}
@@ -108,13 +108,13 @@ function SidebarCard({
   const isActivePanelLoading = Boolean(resolvedPanelLoadingByTab[activeTab]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white text-[#080B1A] md:rounded-2xl">
+    <div className="flex h-full min-h-0 flex-col text-white md:rounded-2xl">
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(env(safe-area-inset-top),14px)] md:px-5 md:pt-4">
         <h2 className="truncate text-lg font-medium md:text-[18px]">{TAB_TITLES[activeTab] ?? 'Meeting'}</h2>
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5A5F7D] transition-colors hover:bg-[#EEF0F7]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/[0.06]"
           aria-label="Close panel"
         >
           <X className="h-5 w-5" />
@@ -170,7 +170,7 @@ function SidebarCard({
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-[#E1E4EF] p-3 md:p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-white/10 p-3 md:p-4">
         {isActivePanelLoading ? (
           <SidebarSkeleton tab={activeTab} />
         ) : activeTab === 'chat' ? (
@@ -306,7 +306,7 @@ function MeetingSidebar(props) {
   return (
     <aside
       aria-label="Meeting side panel"
-      className="fixed inset-0 z-40 flex flex-col bg-white md:static md:z-auto md:h-full md:w-[340px] md:shrink-0 md:rounded-2xl lg:w-[380px]"
+      className="ms-glass-side fixed inset-0 z-40 flex flex-col md:static md:z-auto md:h-full md:w-[340px] md:shrink-0 md:rounded-2xl lg:w-[380px]"
     >
       <SidebarCard {...props} />
     </aside>

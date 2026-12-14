@@ -30,9 +30,9 @@ function ChatPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="rounded-[26px] border border-[#dde1fb] bg-[#f6f7ff] px-4 py-3 text-sm text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.06)]">
+      <div className="rounded-[26px] border border-[#dde1fb] bg-white/[0.05] px-4 py-3 text-sm text-[var(--meeting-muted)] shadow-[0_10px_24px_rgba(20,36,89,0.06)]">
         Chat is using the same event contract you will keep for the live room.
-        <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7b84a4]">
+        <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
           {connectionLabel}
         </span>
       </div>
@@ -55,7 +55,7 @@ function ChatPanel({
           if (isSystemMessage) {
             return (
               <div key={message.id} className="flex justify-center">
-                <div className="max-w-full rounded-full border border-[var(--meeting-border)] bg-white px-3.5 py-2 text-center text-xs font-medium text-[var(--meeting-muted)] shadow-[0_8px_20px_rgba(20,36,89,0.06)]">
+                <div className="max-w-full rounded-full border border-[var(--meeting-border)] bg-white/[0.04] px-3.5 py-2 text-center text-xs font-medium text-[var(--meeting-muted)] shadow-[0_8px_20px_rgba(20,36,89,0.06)]">
                   {message.text}
                 </div>
               </div>
@@ -76,7 +76,7 @@ function ChatPanel({
               >
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
                   <span>{isCurrentUserMessage ? 'You' : message.senderName}</span>
-                  <span className={isCurrentUserMessage ? 'text-white/70' : 'text-[#8a93af]'}>
+                  <span className={isCurrentUserMessage ? 'text-white/70' : 'text-white/45'}>
                     {formatMessageTime(message.createdAt)}
                   </span>
                 </div>
@@ -88,7 +88,7 @@ function ChatPanel({
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4">
-        <div className="rounded-[28px] border border-[var(--meeting-border)] bg-white p-2 shadow-[0_14px_34px_rgba(20,36,89,0.08)]">
+        <div className="rounded-[28px] border border-[var(--meeting-border)] bg-white/[0.04] p-2 shadow-[0_14px_34px_rgba(20,36,89,0.08)]">
           <div className="flex items-end gap-2">
             <input
               value={draftMessage}
@@ -99,13 +99,13 @@ function ChatPanel({
                   : 'Chat is disabled by the host'
               }
               disabled={!canSendMessages}
-              className="h-12 flex-1 rounded-full border border-transparent bg-[var(--meeting-bg-alt)] px-4 text-sm text-[var(--meeting-text)] outline-none transition placeholder:text-[#98a0b7] focus:border-[#d4d5fb] focus:ring-4 focus:ring-[#4F6BFF]/10 disabled:cursor-not-allowed disabled:text-[#98a0b7]"
+              className="h-12 flex-1 rounded-full border border-transparent bg-[var(--meeting-bg-alt)] px-4 text-sm text-[var(--meeting-text)] outline-none transition placeholder:text-white/45 focus:border-[#d4d5fb] focus:ring-4 focus:ring-[#4F6BFF]/10 disabled:cursor-not-allowed disabled:text-white/45"
             />
 
             <button
               type="submit"
               disabled={!canSendMessages}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--meeting-accent)] text-white shadow-[0_18px_34px_-18px_rgba(102,88,245,0.65)] transition hover:bg-[var(--meeting-accent-hover)] disabled:cursor-not-allowed disabled:bg-[#cfd4e6] disabled:shadow-none"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--meeting-accent)] text-white shadow-[0_18px_34px_-18px_rgba(102,88,245,0.65)] transition hover:bg-[var(--meeting-accent-hover)] disabled:cursor-not-allowed disabled:bg-white/10 disabled:shadow-none"
               aria-label="Send chat message"
             >
               <Send className="h-4.5 w-4.5" />

@@ -32,7 +32,7 @@ function MeetingWaitingRoomPage() {
   const displayName = waitingRoom.participant?.userName ?? '';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze dark:bg-ink text-[#080B1A] dark:text-white">
+    <div className="flex min-h-[100dvh] flex-col text-white">
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
         <BrandMark />
         <span className="text-sm text-[#5A5F7D] dark:text-[#A9AECB]">
@@ -89,7 +89,7 @@ function MeetingWaitingRoomPage() {
           onClick={handleLeave}
           className={`mt-8 inline-flex h-12 items-center justify-center rounded-2xl px-6 text-[15px] font-medium transition-colors ${
             isDenied
-              ? 'bg-[#4F6BFF] text-white hover:bg-[#3B55E6]'
+              ? 'cta-primary'
               : 'border border-[#D9DCEA] dark:border-white/10 text-[#4F6BFF] dark:text-[#8FA2FF] hover:bg-[#E6EBFF] dark:hover:bg-[#4F6BFF]/20'
           }`}
         >

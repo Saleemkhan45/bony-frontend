@@ -56,7 +56,7 @@ function RecordingItem({ recording }) {
   }
 
   return (
-    <article className="rounded-[22px] border border-[var(--meeting-border)] bg-white p-4 shadow-[0_12px_30px_rgba(20,36,89,0.07)]">
+    <article className="rounded-[22px] border border-[var(--meeting-border)] bg-white/[0.04] p-4 shadow-[0_12px_30px_rgba(20,36,89,0.07)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold text-[var(--meeting-text)]">
@@ -87,8 +87,8 @@ function RecordingItem({ recording }) {
           onClick={handleDownload}
           className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-200 ${
             hasDownloadUrl
-              ? 'border-[#D9DCFF] bg-[#EEF1FF] text-[#4F46E5] hover:bg-[#E7EAFF]'
-              : 'cursor-not-allowed border-[#ECEEF6] bg-[#F8F9FD] text-[#9AA5BF]'
+              ? 'border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]'
+              : 'cursor-not-allowed border-[#ECEEF6] bg-white/[0.05] text-white/45'
           }`}
         >
           <Download className="h-3.5 w-3.5" />
@@ -100,7 +100,7 @@ function RecordingItem({ recording }) {
             href={fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--meeting-text)] transition-colors duration-200 hover:bg-white"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--meeting-text)] transition-colors duration-200 hover:bg-white/[0.08]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Open

@@ -30,9 +30,9 @@ import InlineSpinner from './InlineSpinner';
 import ReactionPicker from './ReactionPicker';
 
 const TONE_CLASSES = {
-  default: 'bg-[#151B36] text-white hover:bg-[#1F2647]',
-  off: 'bg-[#E5484D] text-white hover:bg-[#CF3A3F]',
-  active: 'bg-[#B8C5FF] text-[#1b1464] hover:bg-[#9FB0FF]',
+  default: 'bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 hover:bg-white/[0.13]',
+  off: 'bg-[#FF4D5E] text-white shadow-[0_0_24px_-6px_rgba(255,77,94,0.7)] hover:bg-[#ff6473]',
+  active: 'bg-daylight text-void shadow-[0_0_24px_-6px_rgba(46,230,240,0.8)] hover:bg-[#7df3f8]',
   ghost: 'bg-transparent text-white hover:bg-white/10',
 };
 
@@ -59,14 +59,14 @@ function RoundButton({
       >
         {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
         {badge > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#8FA2FF] px-1 text-[10px] font-bold leading-[18px] text-white">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-daylight px-1 text-[10px] font-bold leading-[18px] text-void">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : null}
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#E1E4EF] px-2 py-1 text-xs font-medium text-[#080B1A] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
+        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#0F1430]/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 backdrop-blur transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
       >
         {label}
       </span>
@@ -82,20 +82,20 @@ function MenuItem({ badge = 0, disabled = false, icon: Icon, isLoading = false, 
       disabled={disabled || isLoading}
       onClick={onClick}
       className={`flex min-h-[48px] w-full items-center gap-4 px-5 text-left text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:min-h-[44px] md:text-sm ${
-        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#080B1A] hover:bg-[#EEF0F7]'
+        tone === 'danger' ? 'text-[#FF8A93] hover:bg-[#FF4D5E]/15' : 'text-white/90 hover:bg-white/[0.07]'
       }`}
     >
-      {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-[#5A5F7D]" />}
+      {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-white/55" />}
       <span className="flex-1">{label}</span>
       {badge > 0 ? (
-        <span className="rounded-full bg-[#4F6BFF] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
+        <span className="rounded-full bg-daylight px-2 py-0.5 text-xs font-bold text-void">{badge}</span>
       ) : null}
     </button>
   );
 }
 
 function MenuDivider() {
-  return <div className="my-1 h-px bg-[#E1E4EF]" />;
+  return <div className="my-1 h-px bg-white/10" />;
 }
 
 function useClock() {
@@ -201,7 +201,7 @@ function MeetingControlBar({
   );
 
   return (
-    <footer className="relative z-30 shrink-0 bg-[#080B1A] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
+    <footer className="relative z-30 shrink-0 px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
         {/* Left: time | room code (tablet/desktop) */}
         <div className="hidden min-w-0 items-center gap-3 text-[15px] text-white md:flex">
@@ -219,7 +219,7 @@ function MeetingControlBar({
         </div>
 
         {/* Center: main call controls */}
-        <div className="flex items-center justify-center gap-2 sm:gap-3">
+        <div className="ms-dock flex items-center justify-center gap-2 rounded-full px-2 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
           <RoundButton
             icon={isMicEnabled ? Mic : MicOff}
             label={isMicEnabled ? 'Turn off microphone' : 'Turn on microphone'}
@@ -271,15 +271,15 @@ function MeetingControlBar({
                 />
                 <div
                   role="menu"
-                  className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl bg-white pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-2xl md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0B1027]/95 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
                 >
-                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#D9DCEA] md:hidden" />
+                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20 md:hidden" />
                   <div className="flex items-center justify-between px-5 pb-2 md:hidden">
-                    <p className="text-base font-medium text-[#080B1A]">Meeting options</p>
+                    <p className="text-base font-medium text-white">Meeting options</p>
                     <button
                       type="button"
                       onClick={() => setIsMenuOpen(false)}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#5A5F7D] hover:bg-[#EEF0F7]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:bg-white/10"
                       aria-label="Close menu"
                     >
                       <X className="h-5 w-5" />
@@ -347,7 +347,7 @@ function MeetingControlBar({
                   {isModerator ? (
                     <>
                       <MenuDivider />
-                      <p className="px-5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-[#5A5F7D]">
+                      <p className="px-5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-white/45">
                         Host controls
                       </p>
                       <MenuItem
@@ -386,9 +386,9 @@ function MeetingControlBar({
                     <MenuItem icon={Keyboard} label="Keyboard shortcuts" onClick={runAndClose(onOpenShortcuts)} />
                   </div>
                   <div className="px-5 pb-2 pt-3 md:hidden">
-                    <p className="flex items-center gap-2 text-sm text-[#5A5F7D]">
+                    <p className="flex items-center gap-2 text-sm text-white/55">
                       <Copy className="h-4 w-4" />
-                      Meeting code: <span className="font-medium text-[#080B1A]">{roomId}</span>
+                      Meeting code: <span className="font-medium text-white">{roomId}</span>
                     </p>
                   </div>
                 </div>
@@ -400,7 +400,7 @@ function MeetingControlBar({
             type="button"
             onClick={onLeaveMeeting}
             aria-label="Leave call"
-            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#E5484D] text-white transition-colors hover:bg-[#CF3A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-14 lg:h-12 lg:w-16"
+            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#FF4D5E] text-white shadow-[0_0_28px_-6px_rgba(255,77,94,0.8)] transition-colors hover:bg-[#ff6473] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-14 lg:h-12 lg:w-16"
             title="Leave call"
           >
             <PhoneOff className="h-5 w-5" />

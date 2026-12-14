@@ -96,7 +96,7 @@ function MeetingPrejoinPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-haze dark:bg-ink text-[#080B1A] dark:text-white">
+    <div className="min-h-[100dvh] text-white">
       <AppLoader
         description="Connecting live collaboration and restoring your room permissions before entry."
         isVisible={joinState.loading}
@@ -219,7 +219,7 @@ function MeetingPrejoinPage() {
             type="button"
             disabled={joinState.loading}
             onClick={handleJoinNow}
-            className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#4F6BFF] px-8 text-base font-medium text-white shadow-[0_1px_3px_rgba(60,64,67,0.3)] transition-colors hover:bg-[#3B55E6] disabled:cursor-not-allowed disabled:bg-[#8FA2FF] sm:w-auto sm:min-w-[200px]"
+            className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 cta-primary rounded-full px-8 text-base font-semibold disabled:cursor-not-allowed sm:w-auto sm:min-w-[200px]"
           >
             {joinState.loading ? (
               <>

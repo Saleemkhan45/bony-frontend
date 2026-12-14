@@ -62,13 +62,13 @@ function RaisedHandsPanel({
         {isHost && raisedHands.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             <ActionButton
-              accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]"
+              accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
               icon={PinOff}
               label="Clear Spotlight"
               onClick={onClearSpotlight}
             />
             <ActionButton
-              accentClassName="border-[#ffe3b5] bg-[#fff7e8] text-[#b76a12] hover:bg-[#fff2da]"
+              accentClassName="border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FBBF24] hover:bg-[#F59E0B]/15"
               icon={Hand}
               label="Lower All"
               onClick={onLowerAllHands}
@@ -91,14 +91,14 @@ function RaisedHandsPanel({
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-[#ffe3b5] bg-[#fff7e8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#b76a12]">
+                    <span className="rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#FBBF24]">
                       #{index + 1}
                     </span>
                     <p className="truncate text-sm font-semibold text-[var(--meeting-text)]">
                       {participant.userName}
                     </p>
                     {spotlightUserId === participant.userId ? (
-                      <span className="rounded-full border border-[#d9dcff] bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5a4cf1]">
+                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8FA2FF]">
                         Spotlight
                       </span>
                     ) : null}
@@ -108,19 +108,19 @@ function RaisedHandsPanel({
                   </p>
                 </div>
 
-                <Hand className="mt-1 h-5 w-5 text-[#b76a12]" />
+                <Hand className="mt-1 h-5 w-5 text-[#FBBF24]" />
               </div>
 
               {isHost ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <ActionButton
-                    accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]"
+                    accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
                     icon={Pin}
                     label={spotlightUserId === participant.userId ? 'Spotlighted' : 'Spotlight'}
                     onClick={() => onSpotlightParticipant(participant.userId)}
                   />
                   <ActionButton
-                    accentClassName="border-[#ffe3b5] bg-[#fff7e8] text-[#b76a12] hover:bg-[#fff2da]"
+                    accentClassName="border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FBBF24] hover:bg-[#F59E0B]/15"
                     icon={Hand}
                     label="Lower Hand"
                     onClick={() => onLowerParticipantHand(participant.userId)}

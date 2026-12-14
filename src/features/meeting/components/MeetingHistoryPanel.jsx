@@ -19,7 +19,7 @@ function MeetingHistoryPanel({ meetingEvents = [], recordings = [] }) {
           Recording files and moderation activity for this room.
         </p>
         {isDev ? (
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7b84a4]">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">
             Debug: {recordings.length} recordings, {meetingEvents.length} events
           </p>
         ) : null}

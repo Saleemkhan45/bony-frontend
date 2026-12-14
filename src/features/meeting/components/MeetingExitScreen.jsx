@@ -2,7 +2,7 @@ import BrandMark from '@/shared/ui/BrandMark';
 
 function MeetingExitScreen({ description, onReturnHome, onTryAgain, title }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze dark:bg-ink text-[#080B1A] dark:text-white">
+    <div className="flex min-h-[100dvh] flex-col text-white">
       <header className="flex h-16 items-center px-4 sm:px-6">
         <BrandMark />
       </header>
@@ -18,7 +18,7 @@ function MeetingExitScreen({ description, onReturnHome, onTryAgain, title }) {
             <button
               type="button"
               onClick={onTryAgain}
-              className="inline-flex h-12 items-center justify-center rounded-2xl border border-[#D9DCEA] dark:border-white/10 px-6 text-[15px] font-medium text-[#4F6BFF] dark:text-[#8FA2FF] transition-colors hover:bg-[#E6EBFF] dark:hover:bg-[#4F6BFF]/20"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-[#D9DCEA] dark:border-white/10 px-6 text-[15px] font-medium text-[#4F6BFF] dark:text-[#8FA2FF] transition-colors hover:bg-[#E6EBFF] dark:hover:bg-[#4F6BFF]/20"
             >
               Try again
             </button>
@@ -26,7 +26,7 @@ function MeetingExitScreen({ description, onReturnHome, onTryAgain, title }) {
           <button
             type="button"
             onClick={onReturnHome}
-            className="inline-flex h-12 items-center justify-center rounded-2xl bg-[#4F6BFF] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#3B55E6]"
+            className="inline-flex h-12 items-center justify-center cta-primary rounded-full px-6 text-[15px] font-semibold"
           >
             Return to home screen
           </button>

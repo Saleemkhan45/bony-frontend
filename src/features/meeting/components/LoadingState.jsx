@@ -3,9 +3,9 @@ import SkeletonText from './SkeletonText';
 
 function LoadingState({ description, title }) {
   return (
-    <div className="rounded-[30px] border border-[var(--meeting-border)] bg-white/90 px-6 py-6 shadow-[0_18px_44px_rgba(20,36,89,0.10)] backdrop-blur-xl">
+    <div className="rounded-[30px] border border-[var(--meeting-border)] bg-[#0B1027]/90 px-6 py-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl">
       <div className="flex items-start gap-4">
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d9dcff] bg-[#eef1ff] text-[var(--meeting-accent)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] loader-soft-pulse">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d9dcff] bg-white/[0.05] text-[var(--meeting-accent)] shadow-[0_10px_24px_rgba(20,36,89,0.08)] loader-soft-pulse">
           <InlineSpinner size="xs" />
         </span>
         <div>

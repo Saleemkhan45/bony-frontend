@@ -61,7 +61,7 @@ function PrejoinMediaPreview({
           {isPreviewLoading ? (
             <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-white" />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#4F6BFF] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4F6BFF,#2EE6F0)] text-3xl font-medium shadow-[0_0_60px_-10px_rgba(46,230,240,0.8)] sm:h-28 sm:w-28 sm:text-4xl">
               {createInitials(displayName || 'You') || 'Y'}
             </div>
           )}

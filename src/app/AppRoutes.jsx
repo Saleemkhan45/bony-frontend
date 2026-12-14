@@ -140,20 +140,23 @@ function AppRoutes() {
 
       {isHomeRoute && isStartingMeeting ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-haze/80 px-4 backdrop-blur-sm dark:bg-ink/80"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/80 px-4 backdrop-blur-md"
           role="status"
           aria-live="polite"
         >
           <div className="flex flex-col items-center gap-4 text-center">
-            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#DCE3FF] border-t-[#4F6BFF]" />
-            <p className="text-base text-[#151B36] dark:text-[#D5D8EA]">Creating your meeting…</p>
+            <span className="relative inline-flex h-14 w-14 items-center justify-center">
+              <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-daylight [animation-duration:1.2s]" />
+              <span className="h-6 w-6 rounded-full bg-[radial-gradient(circle_at_35%_30%,#E8FDFF,#2EE6F0_35%,#4F6BFF_75%)] shadow-[0_0_30px_rgba(46,230,240,0.7)]" />
+            </span>
+            <p className="text-base text-white/75">Creating your meeting…</p>
           </div>
         </div>
       ) : null}
 
       {isHomeRoute && startMeetingError ? (
         <div
-          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#151B36] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
+          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-2xl border border-white/10 bg-[#0B1027]/95 px-4 py-3.5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:left-6 sm:right-auto sm:mx-0"
           role="alert"
         >
           <div className="min-w-0 flex-1">

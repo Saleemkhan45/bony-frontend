@@ -2,12 +2,12 @@ function QualityIndicator({ compact = false, qualityLabel = 'unknown' }) {
   const normalizedLabel = String(qualityLabel ?? 'unknown').toLowerCase();
   const toneClassName =
     normalizedLabel === 'good'
-      ? 'border-[#cfe9de] bg-[#ebfaf3] text-[#15865c]'
+      ? 'border-[#22C55E]/30 bg-[#22C55E]/15 text-[#4ADE80]'
       : normalizedLabel === 'fair'
-        ? 'border-[#ffe1c9] bg-[#fff5eb] text-[#c76b1a]'
+        ? 'border-[#F59E0B]/30 bg-[#F59E0B]/15 text-[#FBBF24]'
         : normalizedLabel === 'poor'
-          ? 'border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71]'
-          : 'border-[var(--meeting-border)] bg-white text-[var(--meeting-muted)]';
+          ? 'border-[#FF4D5E]/30 bg-[#FF4D5E]/15 text-[#FF8A93]'
+          : 'border-[var(--meeting-border)] bg-white/[0.04] text-[var(--meeting-muted)]';
 
   return (
     <span

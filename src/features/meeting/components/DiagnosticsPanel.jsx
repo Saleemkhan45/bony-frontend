@@ -3,8 +3,8 @@ import QualityIndicator from './QualityIndicator';
 
 function DiagnosticsMetric({ label, value }) {
   return (
-    <div className="rounded-[18px] border border-[var(--meeting-border)] bg-white px-3.5 py-3 shadow-[0_8px_20px_rgba(20,36,89,0.05)] sm:rounded-[22px] sm:px-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7b84a4] sm:text-[11px] sm:tracking-[0.16em]">{label}</p>
+    <div className="rounded-[18px] border border-[var(--meeting-border)] bg-white/[0.04] px-3.5 py-3 shadow-[0_8px_20px_rgba(20,36,89,0.05)] sm:rounded-[22px] sm:px-4">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50 sm:text-[11px] sm:tracking-[0.16em]">{label}</p>
       <p className="mt-2 text-sm font-semibold text-[var(--meeting-text)]">{value}</p>
     </div>
   );
@@ -34,7 +34,7 @@ function DiagnosticsPanel({ qualitySamples = [], roomQualitySummary = null }) {
         <div className="rounded-[24px] border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] p-3.5 sm:rounded-[28px] sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7b84a4] sm:text-[11px] sm:tracking-[0.2em]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 sm:text-[11px] sm:tracking-[0.2em]">
                 Room Diagnostics
               </p>
               <p className="mt-1 text-xs text-[var(--meeting-muted)] sm:text-sm">
@@ -66,7 +66,7 @@ function DiagnosticsPanel({ qualitySamples = [], roomQualitySummary = null }) {
         {qualitySamples.map((qualitySample) => (
           <article
             key={qualitySample.id}
-            className="rounded-[20px] border border-[var(--meeting-border)] bg-white p-3.5 shadow-[0_8px_20px_rgba(20,36,89,0.05)] sm:rounded-[24px] sm:p-4"
+            className="rounded-[20px] border border-[var(--meeting-border)] bg-white/[0.04] p-3.5 shadow-[0_8px_20px_rgba(20,36,89,0.05)] sm:rounded-[24px] sm:p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

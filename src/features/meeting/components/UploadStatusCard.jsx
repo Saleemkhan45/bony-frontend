@@ -17,10 +17,10 @@ function UploadStatusCard({
   const isSuccess = state === 'success' || state === 'uploaded';
   const isError = state === 'error' || state === 'upload-failed';
   const toneClassName = isSuccess
-    ? 'border-[#cfe9de] bg-[#f4fcf8]'
+    ? 'border-[#22C55E]/30 bg-[#0B1027]/95 [background-image:linear-gradient(rgba(34,197,94,0.15),rgba(34,197,94,0.15))]'
     : isError
-      ? 'border-[#ffd6e0] bg-[#fff4f7]'
-      : 'border-[#d9dcff] bg-white';
+      ? 'border-[#FF4D5E]/30 bg-[#0B1027]/95 [background-image:linear-gradient(rgba(255,77,94,0.15),rgba(255,77,94,0.15))]'
+      : 'border-white/10 bg-[#0B1027]/95';
 
   return (
     <aside
@@ -29,7 +29,7 @@ function UploadStatusCard({
     >
       <div className={`rounded-[24px] border px-4 py-3 shadow-[0_18px_44px_-20px_rgba(20,36,89,0.36)] backdrop-blur-xl ${toneClassName}`}>
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--meeting-border)] bg-white/80">
+          <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--meeting-border)] bg-white/[0.06]">
             {isBusy ? (
               <InlineSpinner size="xs" />
             ) : isSuccess ? (

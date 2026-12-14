@@ -52,7 +52,7 @@ function AdminActionMenu({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2">
       <ActionButton
-        accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]"
+        accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
         icon={MicOff}
         isLoading={mutePending}
         label="Mute User"
@@ -61,7 +61,7 @@ function AdminActionMenu({
         }}
       />
       <ActionButton
-        accentClassName="border-[#d7ebff] bg-[#eef7ff] text-[#2d6eb8] hover:bg-[#e6f2ff]"
+        accentClassName="border-white/10 bg-white/[0.06] text-[#7DD3FC] hover:bg-white/[0.1]"
         icon={VideoOff}
         isLoading={cameraPending}
         label="Camera Off"
@@ -71,7 +71,7 @@ function AdminActionMenu({
       />
       {participant.handRaised ? (
         <ActionButton
-          accentClassName="border-[#ffe3b5] bg-[#fff7e8] text-[#b76a12] hover:bg-[#fff2da]"
+          accentClassName="border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FBBF24] hover:bg-[#F59E0B]/15"
           icon={Hand}
           isLoading={lowerHandPending}
           label="Lower Hand"
@@ -81,7 +81,7 @@ function AdminActionMenu({
         />
       ) : null}
       <ActionButton
-        accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]"
+        accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
         icon={Pin}
         isLoading={spotlightPending}
         label={isSpotlighted ? 'Spotlighted' : 'Spotlight'}
@@ -92,7 +92,7 @@ function AdminActionMenu({
       {isHost && participant.role !== 'host' ? (
         participant.role === 'cohost' ? (
           <ActionButton
-            accentClassName="border-[#d7ebff] bg-[#eef7ff] text-[#2d6eb8] hover:bg-[#e6f2ff]"
+            accentClassName="border-white/10 bg-white/[0.06] text-[#7DD3FC] hover:bg-white/[0.1]"
             icon={Pin}
             isLoading={removeCohostPending}
             label="Remove Co-host"
@@ -102,7 +102,7 @@ function AdminActionMenu({
           />
         ) : (
           <ActionButton
-            accentClassName="border-[#d7ebff] bg-[#eef7ff] text-[#2d6eb8] hover:bg-[#e6f2ff]"
+            accentClassName="border-white/10 bg-white/[0.06] text-[#7DD3FC] hover:bg-white/[0.1]"
             icon={Pin}
             isLoading={makeCohostPending}
             label="Make Co-host"
@@ -113,7 +113,7 @@ function AdminActionMenu({
         )
       ) : null}
       <ActionButton
-        accentClassName="ml-auto border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71] hover:bg-[#ffe8ef]"
+        accentClassName="ml-auto border-[#FF4D5E]/30 bg-[#FF4D5E]/15 text-[#FF8A93] hover:bg-[#FF4D5E]/15"
         icon={X}
         isLoading={kickPending}
         label="Remove User"

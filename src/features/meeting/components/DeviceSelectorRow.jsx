@@ -10,14 +10,14 @@ function DeviceSelectorRow({
 
   return (
     <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7b84a4]">
+      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
         {label}
       </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled || !hasOptions}
-        className="w-full rounded-[22px] border border-[var(--meeting-border)] bg-white dark:bg-[#0F1430] px-4 py-3 text-sm font-medium text-[var(--meeting-text)] outline-none transition focus:border-[#8c81ff] focus:ring-4 focus:ring-[#8c81ff]/12 disabled:cursor-not-allowed disabled:bg-[#f4f6fd] disabled:text-[#98a0b7]"
+        className="w-full rounded-[22px] border border-[var(--meeting-border)] bg-white dark:bg-[#0F1430] px-4 py-3 text-sm font-medium text-[var(--meeting-text)] outline-none transition focus:border-[#8c81ff] focus:ring-4 focus:ring-[#8c81ff]/12 disabled:cursor-not-allowed disabled:bg-white/[0.05] disabled:text-[#98a0b7]"
       >
         <option value="">
           {hasOptions ? `Use default ${label.toLowerCase()}` : `No ${label.toLowerCase()} found`}

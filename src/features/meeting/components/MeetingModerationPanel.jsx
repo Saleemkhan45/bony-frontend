@@ -133,7 +133,7 @@ function MeetingModerationPanel({
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
                     roomRecordingPending
                       ? 'cursor-not-allowed border-[var(--meeting-border)] bg-[var(--meeting-bg-alt)] text-[var(--meeting-muted)]'
-                      : 'border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71] hover:bg-[#ffe8ef]'
+                      : 'border-[#FF4D5E]/30 bg-[#FF4D5E]/15 text-[#FF8A93] hover:bg-[#FF4D5E]/15'
                   }`}
                 >
                   {roomRecordingPending ? <InlineSpinner size="xs" /> : 'Stop Meeting Recording'}
@@ -148,7 +148,7 @@ function MeetingModerationPanel({
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
                     roomRecordingPending
                       ? 'cursor-not-allowed border-[var(--meeting-border)] bg-[var(--meeting-bg-alt)] text-[var(--meeting-muted)]'
-                      : 'border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]'
+                      : 'border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]'
                   }`}
                 >
                   {roomRecordingPending ? <InlineSpinner size="xs" /> : 'Start Meeting Recording'}

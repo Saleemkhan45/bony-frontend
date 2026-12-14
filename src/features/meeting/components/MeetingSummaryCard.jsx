@@ -6,7 +6,7 @@ function SummaryList({ items, title }) {
   }
 
   return (
-    <div className="rounded-[20px] border border-[var(--meeting-border)] bg-white dark:bg-[#0F1430] p-3.5 shadow-[0_10px_24px_rgba(20,36,89,0.06)] sm:rounded-[24px] sm:p-4">
+    <div className="rounded-[20px] border border-[var(--meeting-border)] bg-white/[0.04] dark:bg-[#0F1430] p-3.5 shadow-[0_10px_24px_rgba(20,36,89,0.06)] sm:rounded-[24px] sm:p-4">
       <h4 className="text-sm font-semibold tracking-tight text-[var(--meeting-text)]">{title}</h4>
       <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--meeting-muted)] sm:leading-7">
         {items.map((item, index) => (
@@ -31,10 +31,10 @@ function MeetingSummaryCard({ meetingSummary }) {
 
   return (
     <section className="space-y-4">
-      <div className="rounded-[24px] border border-[var(--meeting-border)] bg-white dark:bg-[#0F1430] p-4 shadow-[0_12px_30px_rgba(20,36,89,0.06)] sm:rounded-[28px] sm:p-5">
+      <div className="rounded-[24px] border border-[var(--meeting-border)] bg-white/[0.04] dark:bg-[#0F1430] p-4 shadow-[0_12px_30px_rgba(20,36,89,0.06)] sm:rounded-[28px] sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7b84a4] sm:text-[11px] sm:tracking-[0.2em]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 sm:text-[11px] sm:tracking-[0.2em]">
               Meeting Summary
             </p>
             <h3 className="mt-2 text-base font-semibold tracking-tight text-[var(--meeting-text)] sm:text-lg">

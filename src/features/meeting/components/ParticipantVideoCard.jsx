@@ -2,16 +2,8 @@ import { memo, useCallback, useEffect, useRef } from 'react';
 import { Hand, MicOff, MonitorUp, Pin, PinOff, Radio, Shield } from 'lucide-react';
 import { createInitials } from '../utils/meetingRoom';
 
-const AVATAR_COLORS = [
-  '#4F6BFF',
-  '#1a73e8',
-  '#0b8043',
-  '#e37400',
-  '#9334e6',
-  '#12858a',
-  '#b06000',
-  '#3949ab',
-];
+// Same family of hues as the website's 3D participant cards.
+const AVATAR_COLORS = ['#4F6BFF', '#8B5CF6', '#0EA5B7', '#2563EB', '#C026D3', '#0891B2', '#6D28D9', '#16A34A'];
 
 function pickAvatarColor(seed) {
   const text = String(seed ?? '');
@@ -167,10 +159,22 @@ function ParticipantVideoCard({
 
   return (
     <article
-      className={`group relative h-full w-full overflow-hidden bg-[#151B36] text-white ${
-        isSmall ? 'rounded-xl' : 'rounded-2xl'
-      } ${isActiveSpeaker ? 'ring-[3px] ring-inset ring-[#2EE6F0]' : ''}`}
+      className={`group relative h-full w-full overflow-hidden bg-[#0B1027] text-white transition-shadow duration-500 ${
+        isSmall ? 'rounded-xl' : 'rounded-[20px]'
+      } ${
+        isActiveSpeaker
+          ? 'shadow-[0_0_44px_-8px_rgba(46,230,240,0.65)]'
+          : 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_24px_60px_-30px_rgba(0,0,0,0.8)]'
+      }`}
+      style={{ backgroundImage: `radial-gradient(circle at 50% 38%, ${pickAvatarColor(participant.userId)}38, transparent 68%)` }}
     >
+      {isActiveSpeaker ? (
+        // Drawn above the video so it is never hidden by the stream or clipped by a scroll container.
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5] rounded-[inherit] shadow-[inset_0_0_0_2px_#2EE6F0,inset_0_0_32px_-8px_rgba(46,230,240,0.5)]"
+        />
+      ) : null}
       {hasLocalPresentationVideo ? (
         <video
           ref={localOverrideVideoRef}
@@ -201,7 +205,10 @@ function ParticipantVideoCard({
             className={`flex items-center justify-center rounded-full font-medium text-white ${avatarSizeClassName} ${
               isActiveSpeaker ? 'animate-[pulse_1.6s_ease-in-out_infinite]' : ''
             }`}
-            style={{ backgroundColor: pickAvatarColor(participant.userId) }}
+            style={{
+              backgroundImage: `linear-gradient(135deg, ${pickAvatarColor(participant.userId)}, ${pickAvatarColor(`${participant.userId}~`)})`,
+              boxShadow: `0 0 50px -8px ${pickAvatarColor(participant.userId)}`,
+            }}
           >
             {createInitials(participant.userName) || '?'}
           </div>
@@ -227,14 +234,14 @@ function ParticipantVideoCard({
         </span>
       ) : isActiveSpeaker ? (
         <span
-          className={`absolute right-2 top-2 inline-flex items-end justify-center gap-[3px] rounded-full bg-[#4F6BFF] px-2 ${
+          className={`absolute right-2 top-2 inline-flex items-end justify-center gap-[3px] rounded-full bg-daylight px-2 ${
             isSmall ? 'h-6' : 'h-8'
           } pb-[7px]`}
           aria-label="Speaking"
         >
-          <span className="h-2 w-[3px] animate-[pulse_0.9s_ease-in-out_infinite] rounded-full bg-white" />
-          <span className="h-3.5 w-[3px] animate-[pulse_0.7s_ease-in-out_infinite] rounded-full bg-white" />
-          <span className="h-2 w-[3px] animate-[pulse_1.1s_ease-in-out_infinite] rounded-full bg-white" />
+          <span className="h-2 w-[3px] animate-[pulse_0.9s_ease-in-out_infinite] rounded-full bg-void" />
+          <span className="h-3.5 w-[3px] animate-[pulse_0.7s_ease-in-out_infinite] rounded-full bg-void" />
+          <span className="h-2 w-[3px] animate-[pulse_1.1s_ease-in-out_infinite] rounded-full bg-void" />
         </span>
       ) : null}
 

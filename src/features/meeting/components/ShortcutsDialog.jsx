@@ -52,7 +52,7 @@ function ShortcutsDialog({ isOpen, onClose }) {
         }
       }}
     >
-      <div className="w-full max-w-[420px] animate-[popIn_180ms_ease-out] rounded-t-[28px] bg-white p-6 text-[#080B1A] shadow-2xl sm:rounded-[28px]">
+      <div className="w-full max-w-[420px] animate-[popIn_180ms_ease-out] rounded-t-[28px] bg-[#0B1027]/95 p-6 text-white shadow-2xl sm:rounded-[28px]">
         <div className="flex items-center justify-between">
           <h2 id="shortcuts-title" className="font-display text-2xl font-bold tracking-[-0.02em]">
             Keyboard shortcuts
@@ -62,25 +62,25 @@ function ShortcutsDialog({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#5A5F7D] hover:bg-[#EEF0F7]"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/55 hover:bg-white/[0.06]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <ul className="mt-4 divide-y divide-[#E1E4EF]">
+        <ul className="mt-4 divide-y divide-white/10">
           {MEETING_SHORTCUTS.map((shortcut) => (
             <li key={shortcut.action} className="flex items-center justify-between gap-4 py-2.5 text-[15px]">
               <span>{shortcut.action}</span>
               <span className="flex shrink-0 items-center gap-1">
                 {shortcut.keys.map((key) =>
                   key === '–' ? (
-                    <span key={key} className="text-[#5A5F7D]">
+                    <span key={key} className="text-white/55">
                       to
                     </span>
                   ) : (
                     <kbd
                       key={key}
-                      className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md border border-[#D9DCEA] bg-[#EEF0F7] px-1.5 font-sans text-[13px] font-semibold"
+                      className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md border border-white/10 bg-white/[0.06] px-1.5 font-sans text-[13px] font-semibold"
                     >
                       {key}
                     </kbd>

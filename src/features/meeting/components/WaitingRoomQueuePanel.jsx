@@ -3,8 +3,8 @@ import InlineSpinner from './InlineSpinner';
 function QueueActionButton({ isLoading = false, label, onClick, tone = 'default' }) {
   const toneClassName =
     tone === 'danger'
-      ? 'border-[#ffd6e0] bg-[#fff1f5] text-[#d84b71] hover:bg-[#ffe8ef]'
-      : 'border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e7eaff]';
+      ? 'border-[#FF4D5E]/30 bg-[#FF4D5E]/15 text-[#FF8A93] hover:bg-[#FF4D5E]/15'
+      : 'border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]';
 
   return (
     <button

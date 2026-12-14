@@ -343,7 +343,7 @@ function MeetingRoomPage() {
   }
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#080B1A] text-white">
+    <div className="fixed inset-0 flex flex-col overflow-hidden text-white">
       <AppLoader
         description={initializationDescription}
         isVisible={isRoomBootstrapping}

@@ -42,7 +42,7 @@ function TranscriptPanel({
     <section className="flex h-full min-h-0 flex-col">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[var(--meeting-border)] bg-[var(--meeting-surface-tint)] px-4 py-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7b84a4]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
             Transcript
           </p>
           <p className="mt-1 text-sm text-[var(--meeting-muted)]">
@@ -58,7 +58,7 @@ function TranscriptPanel({
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-[0_8px_20px_rgba(20,36,89,0.06)] transition ${
               isExporting
                 ? 'cursor-not-allowed border-[var(--meeting-border)] bg-[var(--meeting-bg-alt)] text-[var(--meeting-muted)]'
-                : 'border-[var(--meeting-border)] bg-white text-[var(--meeting-text)] hover:bg-[var(--meeting-surface-tint)]'
+                : 'border-[var(--meeting-border)] bg-white/[0.04] text-[var(--meeting-text)] hover:bg-[var(--meeting-surface-tint)]'
             }`}
           >
             {isExporting ? (
@@ -77,7 +77,7 @@ function TranscriptPanel({
         {transcriptSegments.map((segment) => (
           <article
             key={segment.id}
-            className="rounded-[24px] border border-[var(--meeting-border)] bg-white p-4 shadow-[0_8px_20px_rgba(20,36,89,0.05)]"
+            className="rounded-[24px] border border-[var(--meeting-border)] bg-white/[0.04] p-4 shadow-[0_8px_20px_rgba(20,36,89,0.05)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold tracking-tight text-[var(--meeting-text)]">

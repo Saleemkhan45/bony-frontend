@@ -6,14 +6,14 @@ import ParticipantItem from './ParticipantItem';
 function StatCard({ icon: Icon, label, value, valueLabel, tone = 'indigo' }) {
   const toneClassName =
     tone === 'green'
-      ? 'border-[#CFE9DE] bg-[#ECFBF4] text-[#15865C]'
+      ? 'border-[#22C55E]/30 bg-[#22C55E]/15 text-[#4ADE80]'
       : tone === 'amber'
-        ? 'border-[#FFE3B5] bg-[#FFF7E8] text-[#B76A12]'
-        : 'border-[#D9DCFF] bg-[#EEF1FF] text-[#5A4CF1]';
+        ? 'border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FBBF24]'
+        : 'border-white/10 bg-white/[0.06] text-[#8FA2FF]';
 
   return (
-    <div className="rounded-[18px] border border-[#E6E8F2] bg-white px-3.5 py-3 shadow-[0_10px_24px_rgba(20,36,89,0.06)]">
-      <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#71809D]">
+    <div className="rounded-[18px] border border-[#E6E8F2] bg-white/[0.04] px-3.5 py-3 shadow-[0_10px_24px_rgba(20,36,89,0.06)]">
+      <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
         <span
           className={`inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl border shadow-[0_8px_18px_rgba(20,36,89,0.06)] ${toneClassName}`}
         >
@@ -23,7 +23,7 @@ function StatCard({ icon: Icon, label, value, valueLabel, tone = 'indigo' }) {
       </div>
       <div className="mt-2.5 flex items-baseline gap-1.5">
         <p className="text-xl font-semibold tracking-tight text-[#142459]">{value}</p>
-        <p className="text-xs font-medium text-[#71809D]">{valueLabel}</p>
+        <p className="text-xs font-medium text-white/55">{valueLabel}</p>
       </div>
     </div>
   );
@@ -91,7 +91,7 @@ function ParticipantsPanel({
         {isModerator ? (
           <div className="flex flex-wrap gap-2">
             <HostActionButton
-              accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e5e8ff]"
+              accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
               isLoading={muteAllPending}
               label="Mute All"
               onClick={() => {
@@ -99,7 +99,7 @@ function ParticipantsPanel({
               }}
             />
             <HostActionButton
-              accentClassName="border-[#d7ebff] bg-[#eef7ff] text-[#2d6eb8] hover:bg-[#e6f2ff]"
+              accentClassName="border-white/10 bg-white/[0.06] text-[#7DD3FC] hover:bg-white/[0.1]"
               isLoading={cameraOffAllPending}
               label="Stop All Cameras"
               onClick={() => {
@@ -144,7 +144,7 @@ function ParticipantsPanel({
       {isModerator && raisedHandCount > 0 ? (
         <div className="mt-3 flex flex-wrap gap-2">
           <HostActionButton
-            accentClassName="border-[#d9dcff] bg-[#eef1ff] text-[#5a4cf1] hover:bg-[#e5e8ff]"
+            accentClassName="border-white/10 bg-white/[0.06] text-[#8FA2FF] hover:bg-white/[0.1]"
             isLoading={clearSpotlightPending}
             label="Clear Spotlight"
             onClick={() => {
@@ -152,7 +152,7 @@ function ParticipantsPanel({
             }}
           />
           <HostActionButton
-            accentClassName="border-[#ffe3b5] bg-[#fff7e8] text-[#b76a12] hover:bg-[#fff0d6]"
+            accentClassName="border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FBBF24] hover:bg-[#F59E0B]/20"
             isLoading={lowerAllHandsPending}
             label="Lower All Hands"
             onClick={() => {

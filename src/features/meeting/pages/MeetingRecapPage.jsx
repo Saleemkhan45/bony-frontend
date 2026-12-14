@@ -28,7 +28,7 @@ function MeetingRecapPage() {
 
   if (meetingAuth.status === 'loading' || meetingHistory.status === 'loading' || diagnostics.status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#EEF0F7] dark:bg-white/[0.06] px-3 py-7 sm:px-6 sm:py-10">
+      <div className="min-h-screen px-3 py-7 sm:px-6 sm:py-10">
         <LoadingState
           title="Loading meeting recap"
           description="Pulling the persisted summary, transcript, and diagnostics for this room."
@@ -39,7 +39,7 @@ function MeetingRecapPage() {
 
   if (meetingAuth.status === 'error') {
     return (
-      <div className="min-h-screen bg-[#EEF0F7] dark:bg-white/[0.06] px-3 py-7 sm:px-6 sm:py-10">
+      <div className="min-h-screen px-3 py-7 sm:px-6 sm:py-10">
         <PermissionGate
           title="Unable to restore the meeting session"
           description={meetingAuth.errorMessage}
@@ -50,7 +50,7 @@ function MeetingRecapPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF0F7] dark:bg-white/[0.06] px-3 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-screen px-3 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 sm:gap-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
