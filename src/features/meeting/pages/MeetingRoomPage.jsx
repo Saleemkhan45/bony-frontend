@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, Radio, Users, WifiOff, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLoader from '../components/AppLoader';
@@ -9,6 +9,9 @@ import MeetingStageLayout from '../components/MeetingStageLayout';
 import MeetingSidebar from '../components/MeetingSidebar';
 import MeetingStatusToast from '../components/MeetingStatusToast';
 import PermissionGate from '../components/PermissionGate';
+import ReactionsOverlay from '../components/ReactionsOverlay';
+import { REACTION_EMOJIS } from '../components/ReactionPicker';
+import ShortcutsDialog from '../components/ShortcutsDialog';
 import UploadStatusCard from '../components/UploadStatusCard';
 import useCaptions from '../hooks/useCaptions';
 import useMeetingDiagnostics from '../hooks/useMeetingDiagnostics';
@@ -17,6 +20,7 @@ import useMeetingRoom from '../hooks/useMeetingRoom';
 import '../styles/meetingLoaders.css';
 import { prefetchIceServers } from '../services/webrtcMesh';
 import { buildMeetingRecapPath, buildMeetingWaitingPath } from '../utils/meetingRoom';
+import { recordMeetingVisit } from '@/shared/utils/meetingVisits';
 
 function MeetingRoomPage() {
   useEffect(() => {
@@ -28,6 +32,9 @@ function MeetingRoomPage() {
   const meetingRoom = useMeetingRoom(roomId);
   const participantQualityCacheRef = useRef(new Map());
   const [areAlertsDismissed, setAreAlertsDismissed] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const closeShortcuts = useCallback(() => setIsShortcutsOpen(false), []);
+  const shortcutActionsRef = useRef({});
   const meetingHistory = useMeetingHistory(roomId, {
     activeTab: meetingRoom.activeSidebarTab,
     enabled:
@@ -112,6 +119,71 @@ function MeetingRoomPage() {
     }),
     [meetingDiagnostics.status, meetingHistory.status, meetingRoom.roomDataStatus],
   );
+
+  useEffect(() => {
+    if (meetingRoom.admissionStatus !== 'admitted' || !roomId) {
+      return;
+    }
+
+    recordMeetingVisit({
+      roomId,
+      displayName: meetingRoom.localParticipant?.userName ?? '',
+      isHost: Boolean(meetingRoom.isHost),
+    });
+  }, [meetingRoom.admissionStatus, meetingRoom.isHost, meetingRoom.localParticipant?.userName, roomId]);
+
+  shortcutActionsRef.current = {
+    react: meetingRoom.sendReaction,
+    c: () => handleTogglePanel('chat'),
+    h: meetingRoom.toggleRaiseHand,
+    l: meetingRoom.cycleLayoutMode,
+    m: meetingRoom.toggleMicrophone,
+    p: () => handleTogglePanel('participants'),
+    v: meetingRoom.toggleCamera,
+  };
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return;
+      }
+
+      if (document.querySelector('[aria-modal="true"]') && event.key !== '?') {
+        return;
+      }
+
+      if (event.key === '?') {
+        event.preventDefault();
+        setIsShortcutsOpen((open) => !open);
+        return;
+      }
+
+      const reactionIndex = Number(event.key) - 1;
+      if (Number.isInteger(reactionIndex) && reactionIndex >= 0 && reactionIndex < REACTION_EMOJIS.length) {
+        event.preventDefault();
+        shortcutActionsRef.current.react?.(REACTION_EMOJIS[reactionIndex].emoji);
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      const action = key.length === 1 ? shortcutActionsRef.current[key] : null;
+      if (action) {
+        event.preventDefault();
+        action();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!meetingRoom.exitState) {
@@ -404,6 +476,7 @@ function MeetingRoomPage() {
               spotlightUserId={meetingRoom.spotlightUserId}
             />
           )}
+          <ReactionsOverlay participants={participantsWithQuality} reactions={meetingRoom.reactions} />
         </section>
 
         <MeetingSidebar
@@ -464,6 +537,7 @@ function MeetingRoomPage() {
         activeSidebarTab={meetingRoom.activeSidebarTab}
         captionsEnabled={captions.captionsEnabled}
         captionsRuntimeStatus={captions.captionsRuntimeStatus}
+        elapsedTimeLabel={meetingRoom.elapsedTimeLabel}
         hasRecordingReady={meetingRoom.isRecordingReady}
         hasUploadedRecording={meetingRoom.hasUploadedRecording}
         isCameraEnabled={meetingRoom.isLocalCameraEnabled}
@@ -484,6 +558,8 @@ function MeetingRoomPage() {
         onLeaveMeeting={handleLeaveMeeting}
         onMuteAllParticipants={meetingRoom.muteAllParticipants}
         onOpenRecap={() => navigate(buildMeetingRecapPath(meetingRoom.roomId))}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onSendReaction={meetingRoom.sendReaction}
         onTogglePanel={handleTogglePanel}
         onToggleCamera={meetingRoom.toggleCamera}
         onToggleCaptions={captions.toggleCaptions}
@@ -514,6 +590,7 @@ function MeetingRoomPage() {
         state={transcriptExportStatus?.state ?? 'idle'}
         title={transcriptExportStatus?.title ?? ''}
       />
+      <ShortcutsDialog isOpen={isShortcutsOpen} onClose={closeShortcuts} />
     </div>
   );
 }

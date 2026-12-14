@@ -7,6 +7,16 @@
       name="description"
       content="Start a video call in your browser and send the link. Clients and teammates join from any phone or laptop, wherever they are."
     />
+    <meta name="theme-color" content="#EEF0F7" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('bony.theme');
+          var dark = stored === 'dark' || ((!stored || stored === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script>

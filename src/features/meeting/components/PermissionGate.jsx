@@ -3,24 +3,24 @@ import { Camera, Mic, ShieldAlert } from 'lucide-react';
 function PermissionGate({ description, title, tone = 'warning' }) {
   const toneClassName =
     tone === 'error'
-      ? 'border-[#ffd6e0] bg-[#fff2f6] text-[#c94a70]'
-      : 'border-[#ffd9c5] bg-[#fff6ed] text-[#b76a17]';
+      ? 'border-[#ffd6e0] bg-[#fff2f6] text-[#c94a70] dark:border-[#FF8A8E]/25 dark:bg-[#3A1828] dark:text-[#FFB3C2]'
+      : 'border-[#ffd9c5] bg-[#fff6ed] text-[#b76a17] dark:border-[#F5B43B]/25 dark:bg-[#33270F] dark:text-[#F7C873]';
 
   return (
     <div className={`rounded-[28px] border px-4 py-4 shadow-[0_14px_36px_rgba(20,36,89,0.08)] ${toneClassName}`}>
       <div className="flex items-start gap-4">
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-current/15 bg-white/70">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-current/15 bg-white/70 dark:bg-white/10">
           <ShieldAlert className="h-5 w-5" />
         </span>
 
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-semibold tracking-tight">{title}</h2>
-            <span className="inline-flex items-center gap-1 rounded-full border border-current/15 bg-white/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-current/15 bg-white/70 dark:bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
               <Mic className="h-3.5 w-3.5" />
               Mic
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-current/15 bg-white/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-current/15 bg-white/70 dark:bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
               <Camera className="h-3.5 w-3.5" />
               Camera
             </span>

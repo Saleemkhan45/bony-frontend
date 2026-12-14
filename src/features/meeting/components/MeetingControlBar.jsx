@@ -22,9 +22,12 @@ import {
   VideoOff,
   Activity,
   History,
+  Keyboard,
+  Rows3,
   X,
 } from 'lucide-react';
 import InlineSpinner from './InlineSpinner';
+import ReactionPicker from './ReactionPicker';
 
 const TONE_CLASSES = {
   default: 'bg-[#262A4D] text-white hover:bg-[#30355C]',
@@ -52,7 +55,7 @@ function RoundButton({
         disabled={disabled || isLoading}
         aria-label={label}
         aria-pressed={pressed}
-        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
+        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
       >
         {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
         {badge > 0 ? (
@@ -113,6 +116,7 @@ function MeetingControlBar({
   captionsRuntimeStatus = 'idle',
   hasRecordingReady = false,
   hasUploadedRecording = false,
+  elapsedTimeLabel = '',
   isCameraEnabled,
   isHandRaised,
   isMicEnabled,
@@ -131,6 +135,8 @@ function MeetingControlBar({
   onLeaveMeeting,
   onMuteAllParticipants,
   onOpenRecap,
+  onOpenShortcuts,
+  onSendReaction,
   onTogglePanel,
   onToggleCamera,
   onToggleCaptions,
@@ -202,6 +208,14 @@ function MeetingControlBar({
           <span className="font-medium">{clock}</span>
           <span className="h-4 w-px bg-white/30" />
           <span className="truncate font-medium tracking-wide">{roomId}</span>
+          {elapsedTimeLabel ? (
+            <>
+              <span className="h-4 w-px bg-white/30" />
+              <span className="tabular-nums text-white/70" title="Time in this call">
+                {elapsedTimeLabel}
+              </span>
+            </>
+          ) : null}
         </div>
 
         {/* Center: main call controls */}
@@ -236,6 +250,7 @@ function MeetingControlBar({
             pressed={isHandRaised}
             tone={isHandRaised ? 'active' : 'default'}
           />
+          <ReactionPicker onSendReaction={onSendReaction} />
           <div className="hidden sm:block">{shareButton}</div>
 
           <div ref={menuRef} className="relative">
@@ -367,6 +382,9 @@ function MeetingControlBar({
                     onClick={runAndClose(() => onTogglePanel('diagnostics'))}
                   />
                   <MenuItem icon={History} label="Meeting activity" onClick={runAndClose(() => onTogglePanel('history'))} />
+                  <div className="hidden md:block">
+                    <MenuItem icon={Keyboard} label="Keyboard shortcuts" onClick={runAndClose(onOpenShortcuts)} />
+                  </div>
                   <div className="px-5 pb-2 pt-3 md:hidden">
                     <p className="flex items-center gap-2 text-sm text-[#5A5F7D]">
                       <Copy className="h-4 w-4" />
@@ -391,6 +409,12 @@ function MeetingControlBar({
 
         {/* Right: panels (tablet/desktop) */}
         <div className="hidden items-center justify-end gap-1 md:flex">
+          <RoundButton
+            icon={layoutMode === 'speaker' ? LayoutGrid : Rows3}
+            label={layoutMode === 'speaker' ? 'Switch to grid layout' : 'Switch to speaker layout'}
+            onClick={onCycleLayout}
+            tone="ghost"
+          />
           <RoundButton
             badge={participantCount}
             icon={Users}

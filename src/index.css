@@ -29,6 +29,11 @@
     scroll-behavior: smooth;
   }
 
+  html.dark body {
+    background-color: #0E1024;
+    color: #ffffff;
+  }
+
   body {
     margin: 0;
     min-width: 320px;

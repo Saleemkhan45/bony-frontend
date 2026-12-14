@@ -4,12 +4,29 @@ import MeetHomePage from '@/features/home/pages/MeetHomePage';
 import { buildMeetingPrejoinPath } from '@/shared/utils/roomId';
 
 const MeetingRoutes = lazy(() => import('@/features/meeting/routes/MeetingRoutes'));
+const MyMeetingsPage = lazy(() => import('@/features/site/pages/MyMeetingsPage'));
+const ProfilePage = lazy(() => import('@/features/site/pages/ProfilePage'));
+const PricingPage = lazy(() => import('@/features/site/pages/PricingPage'));
+const AboutPage = lazy(() => import('@/features/site/pages/AboutPage'));
+const HelpPage = lazy(() => import('@/features/site/pages/HelpPage'));
+
+const SITE_PAGES = [
+  ['/meetings', MyMeetingsPage],
+  ['/profile', ProfilePage],
+  ['/pricing', PricingPage],
+  ['/about', AboutPage],
+  ['/help', HelpPage],
+];
+
+function SitePageFallback() {
+  return <div className="min-h-[100dvh] bg-haze dark:bg-ink" aria-busy="true" />;
+}
 
 function MeetingRouteFallback({ message = 'Loading meeting experience...' }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-white px-4 text-center">
-      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5]" />
-      <p className="text-base text-[#262A4D]">{message}</p>
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-haze px-4 text-center dark:bg-ink">
+      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5] dark:border-white/15 dark:border-t-[#A9A0FA]" />
+      <p className="text-base text-[#262A4D] dark:text-[#D5D8EA]">{message}</p>
     </div>
   );
 }
@@ -107,18 +124,29 @@ function AppRoutes() {
             </Suspense>
           )}
         />
+        {SITE_PAGES.map(([path, Page]) => (
+          <Route
+            key={path}
+            path={path}
+            element={(
+              <Suspense fallback={<SitePageFallback />}>
+                <Page />
+              </Suspense>
+            )}
+          />
+        ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       {isHomeRoute && isStartingMeeting ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-white/70 px-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-haze/80 px-4 backdrop-blur-sm dark:bg-ink/80"
           role="status"
           aria-live="polite"
         >
           <div className="flex flex-col items-center gap-4 text-center">
             <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5]" />
-            <p className="text-base text-[#262A4D]">Creating your meeting…</p>
+            <p className="text-base text-[#262A4D] dark:text-[#D5D8EA]">Creating your meeting…</p>
           </div>
         </div>
       ) : null}

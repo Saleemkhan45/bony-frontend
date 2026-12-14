@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import ParticipantVideoCard from './ParticipantVideoCard';
 import useTileLayout from '../hooks/useTileLayout';
 
@@ -59,6 +59,93 @@ function getCaptionLines(captionLookup, participant) {
     captionLookup.get(normalizeCaptionKey(participant.userId)) ??
     captionLookup.get(normalizeCaptionKey(participant.userName)) ??
     EMPTY_LINES
+  );
+}
+
+const PIP_CORNER_CLASSES = {
+  'bottom-right': 'bottom-3 right-3',
+  'bottom-left': 'bottom-3 left-3',
+  'top-right': 'top-3 right-3',
+  'top-left': 'top-3 left-3',
+};
+
+/** Self-view that can be dragged and snaps to the nearest corner of the stage. */
+function DraggablePip({ children }) {
+  const [corner, setCorner] = useState('bottom-right');
+  const [dragOffset, setDragOffset] = useState(null);
+  const dragRef = useRef(null);
+
+  function handlePointerDown(event) {
+    if (event.button !== 0 && event.pointerType === 'mouse') {
+      return;
+    }
+    dragRef.current = { startX: event.clientX, startY: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handlePointerMove(event) {
+    const drag = dragRef.current;
+    if (!drag) {
+      return;
+    }
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) {
+      return;
+    }
+    drag.moved = true;
+    setDragOffset({ x: dx, y: dy });
+  }
+
+  function handlePointerUp(event) {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag?.moved) {
+      setDragOffset(null);
+      return;
+    }
+    const stage = event.currentTarget.parentElement?.getBoundingClientRect();
+    const box = event.currentTarget.getBoundingClientRect();
+    if (stage) {
+      const centerX = box.left + box.width / 2;
+      const centerY = box.top + box.height / 2;
+      const vertical = centerY < stage.top + stage.height / 2 ? 'top' : 'bottom';
+      const horizontal = centerX < stage.left + stage.width / 2 ? 'left' : 'right';
+      setCorner(`${vertical}-${horizontal}`);
+    }
+    setDragOffset(null);
+  }
+
+  function handleKeyDown(event) {
+    const moves = {
+      ArrowUp: (c) => c.replace('bottom', 'top'),
+      ArrowDown: (c) => c.replace('top', 'bottom'),
+      ArrowLeft: (c) => c.replace('right', 'left'),
+      ArrowRight: (c) => c.replace('left', 'right'),
+    };
+    if (moves[event.key]) {
+      event.preventDefault();
+      setCorner((current) => moves[event.key](current));
+    }
+  }
+
+  return (
+    <div
+      role="group"
+      tabIndex={0}
+      aria-label="Your video. Drag or use arrow keys to move it to another corner."
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onKeyDown={handleKeyDown}
+      className={`absolute z-10 aspect-[3/4] w-[96px] cursor-grab touch-none select-none overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B43B] active:cursor-grabbing min-[400px]:w-[112px] sm:aspect-video sm:w-[220px] lg:w-[260px] ${
+        PIP_CORNER_CLASSES[corner]
+      } ${dragOffset ? '' : 'transition-[top,right,bottom,left,transform] duration-300 ease-out motion-reduce:transition-none'}`}
+      style={dragOffset ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -155,9 +242,7 @@ function MeetingStageLayout({
       </div>
 
       {useSelfPip ? (
-        <div className="absolute bottom-3 right-3 z-10 aspect-[3/4] w-[96px] overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-white/10 min-[400px]:w-[112px] sm:aspect-video sm:w-[220px] lg:w-[260px]">
-          {renderTile(localParticipant, 'pip')}
-        </div>
+        <DraggablePip>{renderTile(localParticipant, 'pip')}</DraggablePip>
       ) : null}
     </div>
   );

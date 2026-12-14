@@ -24,6 +24,7 @@ export const MEETING_SOCKET_EVENTS = Object.freeze({
     LEAVE_ROOM: 'leave-room',
     CAPTIONS_UPDATED: 'captions-updated',
     QUALITY_TELEMETRY: 'quality-telemetry',
+    SEND_REACTION: 'send-reaction',
   }),
   SERVER: Object.freeze({
     ROOM_JOINED: 'room-joined',
@@ -64,5 +65,6 @@ export const MEETING_SOCKET_EVENTS = Object.freeze({
     QUALITY_ALERT: 'quality-alert',
     DIAGNOSTICS_REQUESTED: 'diagnostics-requested',
     MEETING_ERROR: 'meeting-error',
+    REACTION: 'reaction',
   }),
 });

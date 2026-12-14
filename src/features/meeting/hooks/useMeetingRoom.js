@@ -454,6 +454,16 @@ function useMeetingRoom(roomId) {
     enabled: meetingAuth.status === 'ready',
   });
   const [participants, setParticipants] = useState(previewState.participants);
+  const [reactions, setReactions] = useState([]);
+  const reactionTimeoutsRef = useRef(new Set());
+
+  useEffect(() => {
+    const timeouts = reactionTimeoutsRef.current;
+    return () => {
+      timeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
+      timeouts.clear();
+    };
+  }, []);
   const [messages, setMessages] = useState(previewState.messages);
   const [draftMessage, setDraftMessage] = useState('');
   const [activeSidebarTab, setActiveSidebarTab] = useState('chat');
@@ -1814,6 +1824,13 @@ function useMeetingRoom(roomId) {
           markUnread: payload.message.senderId !== profile.userId,
         });
       }),
+      socketClient.on(MEETING_SOCKET_EVENTS.SERVER.REACTION, (payload) => {
+        if (!payload?.id || !payload?.emoji) {
+          return;
+        }
+
+        addFloatingReaction(payload);
+      }),
       socketClient.on(MEETING_SOCKET_EVENTS.SERVER.HAND_RAISED, (payload) => {
         if (!payload?.userId) {
           return;
@@ -2234,6 +2251,33 @@ function useMeetingRoom(roomId) {
     void commitLocalMediaState({ videoEnabled: !videoEnabled });
   }
 
+  function addFloatingReaction(reaction) {
+    setReactions((current) =>
+      current.some((entry) => entry.id === reaction.id)
+        ? current
+        : [...current.slice(-24), { id: reaction.id, emoji: reaction.emoji, userId: reaction.userId }],
+    );
+
+    const timeoutId = window.setTimeout(() => {
+      reactionTimeoutsRef.current.delete(timeoutId);
+      setReactions((current) => current.filter((entry) => entry.id !== reaction.id));
+    }, 3600);
+    reactionTimeoutsRef.current.add(timeoutId);
+  }
+
+  function sendReaction(emoji) {
+    if (!socketRef.current?.isConnected?.()) {
+      showStatusNotice('Reactions are sent once you are connected to the call.', 'warning');
+      return;
+    }
+
+    socketRef.current.emit(MEETING_SOCKET_EVENTS.CLIENT.SEND_REACTION, {
+      roomId: normalizedRoomId,
+      userId: profile.userId,
+      emoji,
+    });
+  }
+
   function toggleRaiseHand() {
     if (roomInfo?.roomSettings?.raiseHandEnabled === false) {
       showStatusNotice('The host has disabled raised hands for this meeting.', 'warning');
@@ -2414,6 +2458,8 @@ function useMeetingRoom(roomId) {
   const currentLocalMediaState = getCurrentLocalMediaState();
 
   return {
+    reactions,
+    sendReaction,
     activeSidebarTab,
     activeSpeakerUserId,
     admissionStatus,

@@ -32,11 +32,11 @@ function MeetingWaitingRoomPage() {
   const displayName = waitingRoom.participant?.userName ?? '';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze text-[#15172F]">
+    <div className="flex min-h-[100dvh] flex-col bg-haze dark:bg-ink text-[#15172F] dark:text-white">
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
         <BrandMark />
-        <span className="text-sm text-[#5A5F7D]">
-          Meeting code: <span className="font-medium text-[#15172F]">{waitingRoom.roomId}</span>
+        <span className="text-sm text-[#5A5F7D] dark:text-[#A9AECB]">
+          Meeting code: <span className="font-medium text-[#15172F] dark:text-white">{waitingRoom.roomId}</span>
         </span>
       </header>
 
@@ -44,7 +44,7 @@ function MeetingWaitingRoomPage() {
         {isDenied ? (
           <>
             <h1 className="text-[28px] font-display font-bold tracking-[-0.035em] leading-9 sm:text-[32px]">You can&apos;t join this call</h1>
-            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D]">
+            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D] dark:text-[#A9AECB]">
               Someone in the call denied your request to join. You can return home and try again later.
             </p>
           </>
@@ -56,11 +56,11 @@ function MeetingWaitingRoomPage() {
               aria-label="Waiting to be let in"
             />
             <h1 className="mt-8 text-[28px] font-display font-bold tracking-[-0.035em] leading-9 sm:text-[32px]">Asking to join…</h1>
-            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D]">
+            <p className="mt-3 max-w-[30rem] text-base leading-7 text-[#5A5F7D] dark:text-[#A9AECB]">
               You&apos;ll join the call when someone lets you in
               {displayName ? (
                 <>
-                  {' '}as <span className="font-medium text-[#15172F]">{displayName}</span>
+                  {' '}as <span className="font-medium text-[#15172F] dark:text-white">{displayName}</span>
                 </>
               ) : null}
               .
@@ -90,7 +90,7 @@ function MeetingWaitingRoomPage() {
           className={`mt-8 inline-flex h-12 items-center justify-center rounded-2xl px-6 text-[15px] font-medium transition-colors ${
             isDenied
               ? 'bg-[#5B4BF5] text-white hover:bg-[#4A3AE8]'
-              : 'border border-[#D9DCEA] text-[#5B4BF5] hover:bg-[#ECE9FF]'
+              : 'border border-[#D9DCEA] dark:border-white/10 text-[#5B4BF5] dark:text-[#A9A0FA] hover:bg-[#ECE9FF] dark:hover:bg-[#5B4BF5]/20'
           }`}
         >
           {isDenied ? 'Return to home screen' : 'Leave'}
