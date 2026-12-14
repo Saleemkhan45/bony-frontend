@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 /*
  * The MeetSphere WebGL scene: one glowing communication orb, participant cards,
@@ -184,6 +188,16 @@ export class SphereScene {
     this.buildWaveform();
     this.buildShield();
     this.buildRing();
+
+    // Bloom makes the orb, lines and particles actually glow. Desktop only: phones keep the plain render for battery.
+    if (!isSmall) {
+      const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, samples: 4 });
+      this.composer = new EffectComposer(this.renderer, target);
+      this.composer.addPass(new RenderPass(this.scene, this.camera));
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.45, 0.72);
+      this.composer.addPass(this.bloom);
+      this.composer.addPass(new OutputPass());
+    }
 
     this.resize();
     this.onResize = () => this.resize();
@@ -483,6 +497,10 @@ export class SphereScene {
     const height = window.innerHeight;
     this.aspect = width / height;
     this.renderer.setSize(width, height, false);
+    if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
+      this.composer.setSize(width, height);
+    }
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
     // Narrow screens pull horizontal layouts in instead of shrinking everything.
@@ -540,7 +558,7 @@ export class SphereScene {
     this.orbUniforms.uPulse.value = s.wave * speech;
     this.atmoUniforms.uTint.value = s.tint;
     this.atmoUniforms.uEnergy.value = s.energy;
-    this.glow.material.opacity = 0.22 * s.energy * (1 + s.wave * speech * 0.8);
+    this.glow.material.opacity = (this.composer ? 0.12 : 0.22) * s.energy * (1 + s.wave * speech * 0.8);
     this.glow.material.color.copy(CYAN).lerp(VIOLET, s.tint);
 
     // Particles
@@ -623,7 +641,11 @@ export class SphereScene {
     this.ring.material.opacity = s.ring * 0.85;
     this.ring.visible = s.ring > 0.005;
 
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) {
+      this.composer.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   burst(u, time) {
@@ -648,6 +670,8 @@ export class SphereScene {
     window.removeEventListener('pointermove', this.onPointer);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.disposables.forEach((item) => item.dispose?.());
+    this.composer?.dispose();
+    this.bloom?.dispose();
     this.renderer.dispose();
   }
 }

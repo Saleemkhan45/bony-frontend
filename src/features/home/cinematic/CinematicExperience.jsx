@@ -5,6 +5,7 @@ import { ArrowDown, FileText, Lock, MessageSquare, MonitorUp, ShieldCheck, UserC
 import { prefersReducedMotion } from '@/shared/motion/scroll';
 import Magnetic from './Magnetic';
 import { createSceneState } from './sceneState';
+import { markSceneReady, whenIntroDone } from './introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,7 +20,6 @@ function supportsWebGL() {
 
 const HERO_LINES = ['Meet beyond', 'limits.'];
 
-const WORKS_IN = ['Chrome', 'Safari', 'Edge', 'Firefox', 'Android', 'iPhone', 'iPad', 'Windows', 'macOS', 'Linux', 'Chromebook'];
 
 function Chapter({ id, align = 'left', title, children, reduced, width = 'max-w-[30rem]' }) {
   const position =
@@ -123,7 +123,7 @@ function CinematicExperience({ onStart, isStarting }) {
     let disposed = false;
     const isSmall = window.matchMedia('(max-width: 640px)').matches;
     // Phones: the hero orb sits lower (below the buttons) and later chapters lift it above the text.
-    const heroY = isSmall ? -4.1 : -3.35;
+    const heroY = isSmall ? -4.1 : -4.05;
     const lift = isSmall ? 1.15 : 0;
     state.orbY = heroY;
 
@@ -134,20 +134,25 @@ function CinematicExperience({ onStart, isStarting }) {
         }
         scene = new SphereScene(canvasRef.current, state, { reducedMotion: reduced, isSmall });
         gsap.to(canvasRef.current, { opacity: 1, duration: 1.6, ease: 'power2.out' });
-      });
+        requestAnimationFrame(() => requestAnimationFrame(markSceneReady));
+      }, markSceneReady);
+    } else {
+      markSceneReady();
     }
 
     const ctx = gsap.context(() => {
       if (reduced) {
-        Object.assign(state, { orbY: heroY, orbScale: 2.1, energy: 0.9, cards: 0.9, lines: 0.3 });
+        Object.assign(state, { orbY: heroY, orbScale: 2.1, energy: 0.75, cards: 0.85, lines: 0.14 });
         return;
       }
 
       // Entrance: the orb rises and brightens, the headline slides up line by line.
-      const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      // Waits for the loader's curtain to open before playing.
+      const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+      whenIntroDone().then(() => intro.play());
       intro
-        .fromTo(state, { orbY: heroY - 2, energy: 0 }, { orbY: heroY, energy: 0.9, duration: 2.6 }, 0.1)
-        .fromTo(state, { cards: 0, lines: 0 }, { cards: 0.9, lines: 0.28, duration: 2, ease: 'power2.out' }, 0.9)
+        .fromTo(state, { orbY: heroY - 2, energy: 0 }, { orbY: heroY, energy: 0.75, duration: 2.6 }, 0.1)
+        .fromTo(state, { cards: 0, lines: 0 }, { cards: 0.85, lines: 0.14, duration: 2, ease: 'power2.out' }, 0.9)
         .from('[data-hero-line]', { yPercent: 115, rotate: 3, duration: 1.4, stagger: 0.12 }, 0.2)
         .from('[data-hero-fade]', { y: 24, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.75);
 
@@ -181,7 +186,7 @@ function CinematicExperience({ onStart, isStarting }) {
       // 1 — Enter the experience: the orb rises to centre, the camera moves in.
       tl.to('[data-hero-content]', { opacity: 0, y: -80, duration: 1 }, 0)
         .fromTo(state, { orbY: heroY, orbScale: 2.1, camZ: 9 }, { orbY: lift, orbScale: isSmall ? 1 : 1.25, camZ: 7, duration: 2, immediateRender: false }, 0)
-        .fromTo(state, { cards: 0.9, lines: 0.28 }, { cards: 0, lines: 0, duration: 1.2, immediateRender: false }, 0)
+        .fromTo(state, { cards: 0.85, lines: 0.14 }, { cards: 0, lines: 0, duration: 1.2, immediateRender: false }, 0)
         .to(state, { energy: 1, duration: 1 }, 0.5)
         .to(state, { camZ: 6.1, duration: 2, ease: 'none' }, 2)
         .to('[data-bg="cyan"]', { opacity: 0.35, duration: 2 }, 0)
@@ -316,16 +321,10 @@ function CinematicExperience({ onStart, isStarting }) {
           </a>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-white/[0.06] bg-gradient-to-t from-void/80 to-transparent py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-          <p className="sr-only">Works in {WORKS_IN.join(', ')}.</p>
-          <div className="marquee flex w-max gap-12 text-sm font-medium text-white/40" aria-hidden="true">
-            {[...WORKS_IN, ...WORKS_IN].map((item, index) => (
-              <span key={`${item}-${index}`} className="whitespace-nowrap">
-                {index % WORKS_IN.length === 0 ? <span className="mr-12 text-white/60">Works in</span> : null}
-                {item}
-              </span>
-            ))}
-          </div>
+        <div data-hero-fade className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-white/45">
+          <span className="sr-only">Works in Chrome, Safari, Edge and Firefox, on phones and computers.</span>
+          <span aria-hidden="true">SCROLL</span>
+          <span className="scroll-cue relative h-12 w-px overflow-hidden bg-white/15" aria-hidden="true" />
         </div>
       </section>
 

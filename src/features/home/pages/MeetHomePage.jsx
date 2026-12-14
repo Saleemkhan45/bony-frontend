@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import { Copy, X } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import Lenis from 'lenis';
 import { SiteFooter } from '@/shared/layout/SiteLayout';
 import { prefersReducedMotion } from '@/shared/motion/scroll';
 import { rememberCreatedMeeting } from '@/shared/utils/meetingVisits';
 import { buildMeetingPrejoinPath, extractRoomIdFromInput } from '@/shared/utils/roomId';
 import CinematicExperience from '../cinematic/CinematicExperience';
 import CineNav from '../cinematic/CineNav';
+import CineCursor from '../cinematic/CineCursor';
+import IntroLoader from '../cinematic/IntroLoader';
+import { resetIntroGate, whenIntroDone } from '../cinematic/introGate';
 import {
   AiSection,
   FaqSection,
@@ -21,7 +24,7 @@ import {
   UseCasesSection,
 } from '../cinematic/HomeSections';
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 const MEETING_ID_PATTERN = /^[A-F0-9]{8}$/;
 
@@ -183,6 +186,8 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
   const [laterRoomId, setLaterRoomId] = useState('');
   const [pendingAction, setPendingAction] = useState('');
   const rootRef = useRef(null);
+  // Fresh loader/scene signals each time the home page mounts.
+  useState(resetIntroGate);
 
   async function runCreate(action) {
     if (pendingAction) {
@@ -209,10 +214,35 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
     const root = rootRef.current;
     const reduced = prefersReducedMotion();
 
+    // Inertia scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync.
+    let lenis = null;
+    let tick = null;
+    if (!reduced) {
+      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      tick = (time) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      lenis.stop();
+      whenIntroDone().then(() => lenis?.start());
+    }
+
     const ctx = gsap.context(() => {
       if (reduced) {
         return;
       }
+      // Headings rise word by word from behind a mask.
+      gsap.utils.toArray('[data-split]').forEach((heading) => {
+        gsap.from(heading.querySelectorAll('.word-inner'), {
+          yPercent: 110,
+          rotate: 4,
+          duration: 1.2,
+          stagger: 0.06,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
+        });
+      });
+
       gsap.utils.toArray('[data-reveal]').forEach((element) => {
         const siblings = element.parentElement ? [...element.parentElement.children] : [];
         const index = Math.max(0, siblings.indexOf(element));
@@ -239,12 +269,12 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
         return;
       }
       event.preventDefault();
-      const distance = Math.abs(target.getBoundingClientRect().top);
-      gsap.to(window, {
-        scrollTo: { y: target, autoKill: true },
-        duration: reduced ? 0 : Math.min(2.2, 0.6 + distance / 4000),
-        ease: 'power3.inOut',
-      });
+      if (lenis) {
+        const distance = Math.abs(target.getBoundingClientRect().top);
+        lenis.scrollTo(target, { offset: target.id === "experience" ? 0 : -40, duration: Math.min(2.6, 0.8 + distance / 3500) });
+      } else {
+        target.scrollIntoView();
+      }
     }
     root.addEventListener('click', handleClick);
 
@@ -254,6 +284,12 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
 
     return () => {
       ctx.revert();
+      if (tick) {
+        gsap.ticker.remove(tick);
+        gsap.ticker.lagSmoothing(500, 33);
+      }
+      lenis?.destroy();
+      lenis = null;
       root.removeEventListener('click', handleClick);
       window.removeEventListener('load', refresh);
     };
@@ -267,6 +303,10 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-midnight">
         Skip to content
       </a>
+      <IntroLoader />
+      <CineCursor />
+      <div className="film-grain pointer-events-none fixed -inset-[10%] z-[35]" aria-hidden="true" />
+      <div className="pointer-events-none fixed inset-0 z-[34] [background:radial-gradient(120%_90%_at_50%_45%,transparent_55%,rgba(0,0,0,0.55))]" aria-hidden="true" />
       <CineNav onStart={startNow} isStarting={isStarting} />
       <main id="main">
         <CinematicExperience onStart={startNow} isStarting={isStarting} />

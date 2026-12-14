@@ -30,9 +30,22 @@ import Magnetic from './Magnetic';
 
 function SectionHeading({ title, children, align = 'left' }) {
   return (
-    <div data-reveal className={`max-w-[40rem] ${align === 'center' ? 'mx-auto text-center' : ''}`}>
-      <h2 className="font-cine text-[44px] leading-[0.98] text-white sm:text-[64px]">{title}</h2>
-      {children ? <p className="mt-5 text-[17px] leading-7 text-white/60">{children}</p> : null}
+    <div className={`max-w-[40rem] ${align === 'center' ? 'mx-auto text-center' : ''}`}>
+      <h2 data-split className="font-cine text-[44px] leading-[1] text-white sm:text-[64px]">
+        <span className="sr-only">{title}</span>
+        <span aria-hidden="true">
+          {title.split(' ').map((word, index) => (
+            <span key={`${word}-${index}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+              <span className="word-inner inline-block">{word}&nbsp;</span>
+            </span>
+          ))}
+        </span>
+      </h2>
+      {children ? (
+        <p data-reveal className="mt-5 text-[17px] leading-7 text-white/60">
+          {children}
+        </p>
+      ) : null}
     </div>
   );
 }
