@@ -46,7 +46,7 @@ function ReactionPicker({ onSendReaction }) {
         onClick={() => setIsOpen((open) => !open)}
         aria-label="Send a reaction"
         aria-expanded={isOpen}
-        className={`inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-11 lg:h-12 lg:w-12 ${
+        className={`inline-flex h-11 w-11 min-[380px]:h-12 min-[380px]:w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-11 lg:h-12 lg:w-12 ${
           isOpen ? 'bg-daylight text-void shadow-[0_0_24px_-6px_rgba(46,230,240,0.8)]' : 'bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 hover:bg-white/[0.13]'
         }`}
       >
@@ -67,7 +67,7 @@ function ReactionPicker({ onSendReaction }) {
               aria-label={label}
               title={label}
               onClick={() => onSendReaction?.(emoji)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[24px] leading-none transition-transform duration-150 hover:-translate-y-0.5 hover:scale-110 hover:bg-white/[0.06] active:scale-95"
+              className="inline-flex h-10 w-10 min-[380px]:h-11 min-[380px]:w-11 items-center justify-center rounded-full text-[22px] min-[380px]:text-[24px] leading-none transition-transform duration-150 hover:-translate-y-0.5 hover:scale-110 hover:bg-white/[0.06] active:scale-95"
             >
               {emoji}
             </button>

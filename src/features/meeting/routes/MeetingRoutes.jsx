@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 const MeetingPrejoinPage = lazy(() => import('@/features/meeting/pages/MeetingPrejoinPage'));
@@ -23,8 +23,21 @@ function MeetingRouteFallback({ message = 'Loading meeting experience...' }) {
  * with soft cyan and violet light, and a faint grid (no animated grain, to keep calls light on battery).
  */
 function MeetingShell({ children }) {
+  // The call screens never scroll sideways. Elements injected by browser extensions can make
+  // the page wider than a phone screen; snap any horizontal scroll straight back.
+  useEffect(() => {
+    const resetHorizontalScroll = () => {
+      if (window.scrollX !== 0) {
+        window.scrollTo(0, window.scrollY);
+      }
+    };
+    resetHorizontalScroll();
+    window.addEventListener('scroll', resetHorizontalScroll, { passive: true });
+    return () => window.removeEventListener('scroll', resetHorizontalScroll);
+  }, []);
+
   return (
-    <div className="ms-room dark relative min-h-[100dvh] bg-void font-sans text-white">
+    <div className="ms-room dark relative min-h-[100dvh] w-full max-w-[100vw] overflow-x-clip bg-void font-sans text-white">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute inset-0 [background:radial-gradient(55%_45%_at_50%_110%,rgba(46,230,240,0.13),transparent_70%),radial-gradient(45%_40%_at_85%_0%,rgba(139,92,246,0.16),transparent_70%),radial-gradient(40%_35%_at_10%_10%,rgba(79,107,255,0.12),transparent_70%)]" />
         <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />

@@ -147,7 +147,7 @@ function ParticipantVideoCard({
 
   return (
     <article
-      className={`group relative h-full w-full overflow-hidden bg-[#0B1027] text-white transition-shadow duration-500 ${
+      className={`group relative isolate h-full w-full overflow-hidden bg-[#0B1027] text-white [transform:translateZ(0)] ${
         isSmall ? 'rounded-xl' : 'rounded-[20px]'
       } ${
         isActiveSpeaker
@@ -156,20 +156,13 @@ function ParticipantVideoCard({
       }`}
       style={{ backgroundImage: `radial-gradient(circle at 50% 38%, ${pickAvatarColor(participant.userId)}38, transparent 68%)` }}
     >
-      {isActiveSpeaker ? (
-        // Drawn above the video so it is never hidden by the stream or clipped by a scroll container.
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5] rounded-[inherit] shadow-[inset_0_0_0_2px_#2EE6F0,inset_0_0_32px_-8px_rgba(46,230,240,0.5)]"
-        />
-      ) : null}
       {hasLocalPresentationVideo ? (
         <video
           ref={localOverrideVideoRef}
           autoPlay
           playsInline
           muted
-          className="absolute inset-0 h-full w-full bg-black object-contain"
+          className="absolute inset-0 h-full w-full bg-black object-contain will-change-transform"
         />
       ) : hasLocalVideo ? (
         <video
@@ -177,7 +170,7 @@ function ParticipantVideoCard({
           autoPlay
           playsInline
           muted
-          className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
+          className="absolute inset-0 h-full w-full -scale-x-100 object-cover will-change-transform"
         />
       ) : hasRemoteVideo ? (
         <video
@@ -185,7 +178,7 @@ function ParticipantVideoCard({
           autoPlay
           playsInline
           muted
-          className={`absolute inset-0 h-full w-full ${videoFitClassName}`}
+          className={`absolute inset-0 h-full w-full will-change-transform ${videoFitClassName}`}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
@@ -209,6 +202,18 @@ function ParticipantVideoCard({
       )}
 
       {hasRemoteMedia ? <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" /> : null}
+
+      {/* Everything drawn over the video lives in ONE always-present, GPU-promoted layer.
+          Badges (hand raised, speaking, captions…) then paint inside it instead of adding new
+          layers on top of the <video>, which made Chrome drop a frame and flash the camera. */}
+      <div className="pointer-events-none absolute inset-0 z-[2] rounded-[inherit] [transform:translateZ(0)]">
+      {isActiveSpeaker ? (
+        // Drawn above the video so it is never hidden by the stream or clipped by a scroll container.
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_2px_#2EE6F0,inset_0_0_32px_-8px_rgba(46,230,240,0.5)]"
+        />
+      ) : null}
 
       {/* Top-right: mic state */}
       {!participant.audioEnabled ? (
@@ -272,7 +277,7 @@ function ParticipantVideoCard({
         <button
           type="button"
           onClick={() => onPinParticipant(participant.userId)}
-          className={`absolute bottom-2 right-2 inline-flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
+          className={`pointer-events-auto absolute bottom-2 right-2 inline-flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
             isSmall ? 'h-8 w-8' : 'h-11 w-11'
           }`}
           aria-label={isPinned ? `Unpin ${displayName}` : `Pin ${displayName}`}
@@ -302,6 +307,7 @@ function ParticipantVideoCard({
         <span className="truncate font-medium">
           {isPresenting && !participant.isLocal ? `${displayName} (presenting)` : displayName}
         </span>
+      </div>
       </div>
     </article>
   );

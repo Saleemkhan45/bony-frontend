@@ -54,7 +54,7 @@ function RoundButton({
         disabled={disabled || isLoading}
         aria-label={label}
         aria-pressed={pressed}
-        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
+        className={`relative inline-flex h-11 w-11 min-[380px]:h-12 min-[380px]:w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
       >
         {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
         {badge > 0 ? (
@@ -202,7 +202,7 @@ function MeetingControlBar({
 
   return (
     <footer className="relative z-30 shrink-0 px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
-      <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
         {/* Left: time | room code (tablet/desktop) */}
         <div className="hidden min-w-0 items-center gap-3 justify-self-start rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-[14px] text-white backdrop-blur-md md:flex">
           <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -223,7 +223,7 @@ function MeetingControlBar({
         </div>
 
         {/* Center: main call controls */}
-        <div className="ms-dock flex items-center justify-center gap-2 rounded-full px-2 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
+        <div className="ms-dock mx-auto flex max-w-full items-center justify-center gap-1.5 rounded-full px-1.5 py-1.5 min-[380px]:gap-2 min-[380px]:px-2 sm:gap-3 sm:px-3 sm:py-2">
           <RoundButton
             icon={isMicEnabled ? Mic : MicOff}
             label={isMicEnabled ? 'Turn off microphone' : 'Turn on microphone'}
@@ -269,13 +269,13 @@ function MeetingControlBar({
             {isMenuOpen ? (
               <>
                 <div
-                  className="fixed inset-0 z-40 bg-black/40 md:hidden"
+                  className="fixed inset-0 z-40 bg-black/60 md:hidden"
                   aria-hidden="true"
                   onClick={() => setIsMenuOpen(false)}
                 />
                 <div
                   role="menu"
-                  className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0B1027]/95 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0B1027] pb-[max(env(safe-area-inset-bottom),12px)] pt-2 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-1/2 md:max-h-[70vh] md:w-[300px] md:-translate-x-1/2 md:rounded-xl md:py-2"
                 >
                   <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20 md:hidden" />
                   <div className="flex items-center justify-between px-5 pb-2 md:hidden">
@@ -407,7 +407,7 @@ function MeetingControlBar({
             type="button"
             onClick={onLeaveMeeting}
             aria-label="Leave call"
-            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#FF4D5E] text-white shadow-[0_0_28px_-6px_rgba(255,77,94,0.8)] transition-colors hover:bg-[#ff6473] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-14 lg:h-12 lg:w-16"
+            className="inline-flex h-11 w-14 min-[380px]:h-12 min-[380px]:w-16 items-center justify-center rounded-full bg-[#FF4D5E] text-white shadow-[0_0_28px_-6px_rgba(255,77,94,0.8)] transition-colors hover:bg-[#ff6473] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-14 lg:h-12 lg:w-16"
             title="Leave call"
           >
             <PhoneOff className="h-5 w-5" />
