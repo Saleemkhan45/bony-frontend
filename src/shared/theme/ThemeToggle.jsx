@@ -45,7 +45,7 @@ export function ThemeSegmentedControl() {
             onClick={() => setTheme(value)}
             className={`inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
               isActive
-                ? 'bg-white text-midnight shadow-[0_1px_3px_rgba(21,23,47,0.15)] dark:bg-[#2A2E55] dark:text-white'
+                ? 'bg-white text-midnight shadow-[0_1px_3px_rgba(8,11,26,0.15)] dark:bg-[#1A2142] dark:text-white'
                 : 'text-[#5A5F7D] hover:text-midnight dark:text-[#A9AECB] dark:hover:text-white'
             }`}
           >

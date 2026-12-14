@@ -25,8 +25,8 @@ function SitePageFallback() {
 function MeetingRouteFallback({ message = 'Loading meeting experience...' }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-haze px-4 text-center dark:bg-ink">
-      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5] dark:border-white/15 dark:border-t-[#A9A0FA]" />
-      <p className="text-base text-[#262A4D] dark:text-[#D5D8EA]">{message}</p>
+      <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#DCE3FF] border-t-[#4F6BFF] dark:border-white/15 dark:border-t-[#8FA2FF]" />
+      <p className="text-base text-[#151B36] dark:text-[#D5D8EA]">{message}</p>
     </div>
   );
 }
@@ -145,15 +145,15 @@ function AppRoutes() {
           aria-live="polite"
         >
           <div className="flex flex-col items-center gap-4 text-center">
-            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#E2DEFF] border-t-[#5B4BF5]" />
-            <p className="text-base text-[#262A4D] dark:text-[#D5D8EA]">Creating your meeting…</p>
+            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#DCE3FF] border-t-[#4F6BFF]" />
+            <p className="text-base text-[#151B36] dark:text-[#D5D8EA]">Creating your meeting…</p>
           </div>
         </div>
       ) : null}
 
       {isHomeRoute && startMeetingError ? (
         <div
-          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#262A4D] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
+          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[560px] items-start gap-3 rounded-lg bg-[#151B36] px-4 py-3.5 text-white shadow-[0_3px_12px_rgba(0,0,0,0.3)] sm:left-6 sm:right-auto sm:mx-0"
           role="alert"
         >
           <div className="min-w-0 flex-1">
@@ -163,7 +163,7 @@ function AppRoutes() {
           <button
             type="button"
             onClick={() => setStartMeetingError('')}
-            className="-my-1 h-9 shrink-0 rounded px-3 text-sm font-medium text-[#c9c3ff] hover:bg-white/10"
+            className="-my-1 h-9 shrink-0 rounded px-3 text-sm font-medium text-[#B8C5FF] hover:bg-white/10"
           >
             Dismiss
           </button>

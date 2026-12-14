@@ -99,7 +99,7 @@ function ChatPanel({
                   : 'Chat is disabled by the host'
               }
               disabled={!canSendMessages}
-              className="h-12 flex-1 rounded-full border border-transparent bg-[var(--meeting-bg-alt)] px-4 text-sm text-[var(--meeting-text)] outline-none transition placeholder:text-[#98a0b7] focus:border-[#d4d5fb] focus:ring-4 focus:ring-[#5B4BF5]/10 disabled:cursor-not-allowed disabled:text-[#98a0b7]"
+              className="h-12 flex-1 rounded-full border border-transparent bg-[var(--meeting-bg-alt)] px-4 text-sm text-[var(--meeting-text)] outline-none transition placeholder:text-[#98a0b7] focus:border-[#d4d5fb] focus:ring-4 focus:ring-[#4F6BFF]/10 disabled:cursor-not-allowed disabled:text-[#98a0b7]"
             />
 
             <button

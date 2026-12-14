@@ -18,7 +18,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Time zones are real',
-    text: 'A 9 a.m. call for you can be midnight for someone else. Bony shows the time where people are, so you pick a kind hour.',
+    text: 'A 9 a.m. call for you can be midnight for someone else. MeetSphere shows the time where people are, so you pick a kind hour.',
   },
 ];
 
@@ -26,7 +26,7 @@ function AboutPage() {
   return (
     <SiteLayout>
       <PageHeading title="Made for meetings across borders">
-        Bony started with a simple problem: talking face to face with clients in other countries meant asking them to
+        MeetSphere started with a simple problem: talking face to face with clients in other countries meant asking them to
         install yet another app. So we built video calls that open straight from a link.
       </PageHeading>
 
@@ -42,7 +42,7 @@ function AboutPage() {
         </ul>
       </section>
 
-      <section className="bg-midnight px-5 py-16 text-white dark:bg-[#15183A] sm:px-8 sm:py-20">
+      <section className="bg-midnight px-5 py-16 text-white dark:bg-[#0C1029] sm:px-8 sm:py-20">
         <Reveal variant="zoom" className="mx-auto flex max-w-[1180px] flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-[22ch] font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[44px]">
             Your next client call is one link away.

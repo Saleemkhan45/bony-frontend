@@ -32,11 +32,11 @@ function MeetingWaitingRoomPage() {
   const displayName = waitingRoom.participant?.userName ?? '';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze dark:bg-ink text-[#15172F] dark:text-white">
+    <div className="flex min-h-[100dvh] flex-col bg-haze dark:bg-ink text-[#080B1A] dark:text-white">
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
         <BrandMark />
         <span className="text-sm text-[#5A5F7D] dark:text-[#A9AECB]">
-          Meeting code: <span className="font-medium text-[#15172F] dark:text-white">{waitingRoom.roomId}</span>
+          Meeting code: <span className="font-medium text-[#080B1A] dark:text-white">{waitingRoom.roomId}</span>
         </span>
       </header>
 
@@ -51,7 +51,7 @@ function MeetingWaitingRoomPage() {
         ) : (
           <>
             <span
-              className="h-12 w-12 animate-spin rounded-full border-4 border-[#E2DEFF] border-t-[#5B4BF5]"
+              className="h-12 w-12 animate-spin rounded-full border-4 border-[#DCE3FF] border-t-[#4F6BFF]"
               role="status"
               aria-label="Waiting to be let in"
             />
@@ -60,7 +60,7 @@ function MeetingWaitingRoomPage() {
               You&apos;ll join the call when someone lets you in
               {displayName ? (
                 <>
-                  {' '}as <span className="font-medium text-[#15172F] dark:text-white">{displayName}</span>
+                  {' '}as <span className="font-medium text-[#080B1A] dark:text-white">{displayName}</span>
                 </>
               ) : null}
               .
@@ -89,8 +89,8 @@ function MeetingWaitingRoomPage() {
           onClick={handleLeave}
           className={`mt-8 inline-flex h-12 items-center justify-center rounded-2xl px-6 text-[15px] font-medium transition-colors ${
             isDenied
-              ? 'bg-[#5B4BF5] text-white hover:bg-[#4A3AE8]'
-              : 'border border-[#D9DCEA] dark:border-white/10 text-[#5B4BF5] dark:text-[#A9A0FA] hover:bg-[#ECE9FF] dark:hover:bg-[#5B4BF5]/20'
+              ? 'bg-[#4F6BFF] text-white hover:bg-[#3B55E6]'
+              : 'border border-[#D9DCEA] dark:border-white/10 text-[#4F6BFF] dark:text-[#8FA2FF] hover:bg-[#E6EBFF] dark:hover:bg-[#4F6BFF]/20'
           }`}
         >
           {isDenied ? 'Return to home screen' : 'Leave'}

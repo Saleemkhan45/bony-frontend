@@ -85,7 +85,7 @@ function HelpPage() {
         ))}
       </div>
 
-      <section id="contact" className="scroll-mt-6 bg-midnight px-5 py-16 text-white dark:bg-[#15183A] sm:px-8 sm:py-20">
+      <section id="contact" className="scroll-mt-6 bg-midnight px-5 py-16 text-white dark:bg-[#0C1029] sm:px-8 sm:py-20">
         <div className="mx-auto max-w-[1180px]">
           <h2 className="font-display text-[34px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[44px]">Still stuck?</h2>
           {SUPPORT_EMAIL ? (
@@ -94,7 +94,7 @@ function HelpPage() {
                 Email us with the meeting code and what you were trying to do. A screenshot helps.
               </p>
               <a
-                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Bony help')}`}
+                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('MeetSphere help')}`}
                 className="mt-7 inline-flex h-14 items-center gap-2.5 rounded-2xl bg-daylight px-7 text-base font-semibold text-midnight transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <Mail className="h-5 w-5" />

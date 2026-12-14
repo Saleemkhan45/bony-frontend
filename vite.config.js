@@ -28,6 +28,15 @@ export default defineConfig(({ mode }) => ({
             return 'vendor-router';
           }
 
+          // three.js only loads with the home page's 3D scene, so leave it to its own lazy chunk.
+          if (normalizedId.includes('/node_modules/three/')) {
+            return undefined;
+          }
+
+          if (normalizedId.includes('/gsap/')) {
+            return 'vendor-gsap';
+          }
+
           if (normalizedId.includes('/lucide-react/')) {
             return 'vendor-lucide';
           }

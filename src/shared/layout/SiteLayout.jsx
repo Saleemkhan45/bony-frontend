@@ -15,7 +15,7 @@ export const SITE_NAV = [
 function navLinkClass({ isActive }) {
   return `rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
     isActive
-      ? 'bg-white text-midnight shadow-[0_1px_2px_rgba(21,23,47,0.08)] dark:bg-white/10 dark:text-white'
+      ? 'bg-white text-midnight shadow-[0_1px_2px_rgba(8,11,26,0.08)] dark:bg-white/10 dark:text-white'
       : 'text-[#2C3052] hover:bg-white/70 dark:text-[#D5D8EA] dark:hover:bg-white/[0.06]'
   }`;
 }
@@ -102,7 +102,7 @@ export function SiteHeader() {
                   to={item.to}
                   className={({ isActive }) =>
                     `flex h-14 items-center border-b border-[#D9DCEA] font-display text-2xl font-semibold tracking-[-0.02em] last:border-0 dark:border-white/10 ${
-                      isActive ? 'text-violet dark:text-[#A9A0FA]' : 'text-midnight dark:text-white'
+                      isActive ? 'text-violet dark:text-[#8FA2FF]' : 'text-midnight dark:text-white'
                     }`
                   }
                 >
@@ -119,7 +119,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="bg-midnight px-5 py-12 text-white dark:bg-[#090B1C] sm:px-8">
+    <footer className="bg-midnight px-5 py-12 text-white dark:bg-[#03040B] sm:px-8">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <BrandMark tone="light" />
@@ -135,7 +135,7 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      <p className="mx-auto mt-10 max-w-[1180px] text-xs text-white/45">© {new Date().getFullYear()} Bony</p>
+      <p className="mx-auto mt-10 max-w-[1180px] text-xs text-white/45">© {new Date().getFullYear()} MeetSphere</p>
     </footer>
   );
 }
@@ -155,9 +155,9 @@ function SiteLayout({ children }) {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-haze text-midnight transition-colors duration-300 dark:bg-[#0E1024] dark:text-white">
+    <div className="flex min-h-[100dvh] flex-col bg-haze text-midnight transition-colors duration-300 dark:bg-[#05060F] dark:text-white">
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[3px]">
-        <div className="scroll-progress-bar h-full bg-gradient-to-r from-violet via-[#A9A0FA] to-daylight" />
+        <div className="scroll-progress-bar h-full bg-gradient-to-r from-violet via-[#8FA2FF] to-daylight" />
       </div>
       <SiteHeader />
       <main className="flex-1">{children}</main>

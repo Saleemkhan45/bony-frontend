@@ -44,7 +44,7 @@ export function ThemeProvider({ children }) {
     root.style.colorScheme = resolvedTheme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', resolvedTheme === 'dark' ? '#0E1024' : '#EEF0F7');
+      ?.setAttribute('content', resolvedTheme === 'dark' ? '#03040B' : '#EEF1F8');
   }, [resolvedTheme]);
 
   const setTheme = useCallback((nextTheme) => {

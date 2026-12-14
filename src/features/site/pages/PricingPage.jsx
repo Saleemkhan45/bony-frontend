@@ -32,7 +32,7 @@ const QUESTIONS = [
   },
   {
     q: 'How many people can join?',
-    a: 'The limit is set by whoever runs the Bony server. Calls connect people directly, so they work best for small groups and one-to-one client calls.',
+    a: 'The limit is set by whoever runs the MeetSphere server. Calls connect people directly, so they work best for small groups and one-to-one client calls.',
   },
 ];
 
@@ -40,11 +40,11 @@ function PricingPage() {
   return (
     <SiteLayout>
       <PageHeading title="Free for every meeting">
-        Bony is free while we build it. No card, no trial that runs out, no limit on how long you talk.
+        MeetSphere is free while we build it. No card, no trial that runs out, no limit on how long you talk.
       </PageHeading>
 
       <section className="mx-auto grid w-full max-w-[1180px] gap-5 px-5 pb-16 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <Reveal variant="tilt" className="relative overflow-hidden rounded-[32px] bg-midnight p-7 text-white shadow-[0_40px_80px_-40px_rgba(21,23,47,0.75)] dark:bg-[#15183A] sm:p-10">
+        <Reveal variant="tilt" className="relative overflow-hidden rounded-[32px] bg-midnight p-7 text-white shadow-[0_40px_80px_-40px_rgba(8,11,26,0.75)] dark:bg-[#0C1029] sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-3xl font-bold tracking-[-0.03em]">Free</h2>
@@ -84,7 +84,7 @@ function PricingPage() {
           </ul>
           <p className="mt-8 text-[15px] leading-7 text-[#5A5F7D] dark:text-[#A9AECB]">
             Need one of these for your team?{' '}
-            <Link to="/help#contact" className="font-semibold text-violet underline-offset-2 hover:underline dark:text-[#A9A0FA]">
+            <Link to="/help#contact" className="font-semibold text-violet underline-offset-2 hover:underline dark:text-[#8FA2FF]">
               Tell us
             </Link>{' '}
             and we&apos;ll build it sooner.

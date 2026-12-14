@@ -3,7 +3,7 @@ import { Hand, MicOff, MonitorUp, Pin, PinOff, Radio, Shield } from 'lucide-reac
 import { createInitials } from '../utils/meetingRoom';
 
 const AVATAR_COLORS = [
-  '#5B4BF5',
+  '#4F6BFF',
   '#1a73e8',
   '#0b8043',
   '#e37400',
@@ -167,9 +167,9 @@ function ParticipantVideoCard({
 
   return (
     <article
-      className={`group relative h-full w-full overflow-hidden bg-[#262A4D] text-white ${
+      className={`group relative h-full w-full overflow-hidden bg-[#151B36] text-white ${
         isSmall ? 'rounded-xl' : 'rounded-2xl'
-      } ${isActiveSpeaker ? 'ring-[3px] ring-inset ring-[#F5B43B]' : ''}`}
+      } ${isActiveSpeaker ? 'ring-[3px] ring-inset ring-[#2EE6F0]' : ''}`}
     >
       {hasLocalPresentationVideo ? (
         <video
@@ -227,7 +227,7 @@ function ParticipantVideoCard({
         </span>
       ) : isActiveSpeaker ? (
         <span
-          className={`absolute right-2 top-2 inline-flex items-end justify-center gap-[3px] rounded-full bg-[#5B4BF5] px-2 ${
+          className={`absolute right-2 top-2 inline-flex items-end justify-center gap-[3px] rounded-full bg-[#4F6BFF] px-2 ${
             isSmall ? 'h-6' : 'h-8'
           } pb-[7px]`}
           aria-label="Speaking"
@@ -242,7 +242,7 @@ function ParticipantVideoCard({
       {!isSmall ? (
         <div className="absolute left-2 top-2 flex max-w-[70%] flex-wrap gap-1.5">
           {participant.handRaised ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#fbbc04] px-2.5 py-1 text-xs font-semibold text-[#15172F]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fbbc04] px-2.5 py-1 text-xs font-semibold text-[#080B1A]">
               <Hand className="h-3.5 w-3.5" />
               Hand raised
             </span>
@@ -267,7 +267,7 @@ function ParticipantVideoCard({
           ) : null}
         </div>
       ) : participant.handRaised ? (
-        <span className="absolute left-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#fbbc04] text-[#15172F]">
+        <span className="absolute left-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#fbbc04] text-[#080B1A]">
           <Hand className="h-3.5 w-3.5" />
         </span>
       ) : null}

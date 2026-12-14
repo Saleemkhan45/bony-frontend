@@ -52,7 +52,7 @@ function ShortcutsDialog({ isOpen, onClose }) {
         }
       }}
     >
-      <div className="w-full max-w-[420px] animate-[popIn_180ms_ease-out] rounded-t-[28px] bg-white p-6 text-[#15172F] shadow-2xl sm:rounded-[28px]">
+      <div className="w-full max-w-[420px] animate-[popIn_180ms_ease-out] rounded-t-[28px] bg-white p-6 text-[#080B1A] shadow-2xl sm:rounded-[28px]">
         <div className="flex items-center justify-between">
           <h2 id="shortcuts-title" className="font-display text-2xl font-bold tracking-[-0.02em]">
             Keyboard shortcuts

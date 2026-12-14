@@ -47,7 +47,7 @@ function PrejoinMediaPreview({
             : previewError || '';
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#15172F] shadow-[0_2px_12px_rgba(60,64,67,0.25)] sm:aspect-video">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#080B1A] shadow-[0_2px_12px_rgba(60,64,67,0.25)] sm:aspect-video">
       {showVideoPreview ? (
         <video
           ref={previewVideoRef}
@@ -61,7 +61,7 @@ function PrejoinMediaPreview({
           {isPreviewLoading ? (
             <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-white" />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#5B4BF5] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#4F6BFF] text-3xl font-medium sm:h-28 sm:w-28 sm:text-4xl">
               {createInitials(displayName || 'You') || 'Y'}
             </div>
           )}
@@ -76,7 +76,7 @@ function PrejoinMediaPreview({
 
       {/* Live mic level, like Meet's three dots */}
       {audioEnabled ? (
-        <span className="absolute right-4 top-3 inline-flex h-8 w-8 items-center justify-center gap-[3px] rounded-full bg-[#5B4BF5]">
+        <span className="absolute right-4 top-3 inline-flex h-8 w-8 items-center justify-center gap-[3px] rounded-full bg-[#4F6BFF]">
           {[0.15, 0.35, 0.15].map((threshold, index) => (
             <span
               key={index}

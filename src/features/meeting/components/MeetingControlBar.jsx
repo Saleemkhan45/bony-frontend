@@ -30,9 +30,9 @@ import InlineSpinner from './InlineSpinner';
 import ReactionPicker from './ReactionPicker';
 
 const TONE_CLASSES = {
-  default: 'bg-[#262A4D] text-white hover:bg-[#30355C]',
+  default: 'bg-[#151B36] text-white hover:bg-[#1F2647]',
   off: 'bg-[#E5484D] text-white hover:bg-[#CF3A3F]',
-  active: 'bg-[#c9c3ff] text-[#1b1464] hover:bg-[#b9b1ff]',
+  active: 'bg-[#B8C5FF] text-[#1b1464] hover:bg-[#9FB0FF]',
   ghost: 'bg-transparent text-white hover:bg-white/10',
 };
 
@@ -55,18 +55,18 @@ function RoundButton({
         disabled={disabled || isLoading}
         aria-label={label}
         aria-pressed={pressed}
-        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
+        className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] disabled:cursor-not-allowed disabled:opacity-40 md:h-11 md:w-11 lg:h-12 lg:w-12 ${TONE_CLASSES[tone]}`}
       >
         {isLoading ? <InlineSpinner size="xs" tone="light" /> : <Icon className="h-5 w-5" />}
         {badge > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#8b80ff] px-1 text-[10px] font-bold leading-[18px] text-white">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#8FA2FF] px-1 text-[10px] font-bold leading-[18px] text-white">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : null}
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#E1E4EF] px-2 py-1 text-xs font-medium text-[#15172F] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
+        className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#E1E4EF] px-2 py-1 text-xs font-medium text-[#080B1A] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 [@media(hover:hover)]:block"
       >
         {label}
       </span>
@@ -82,13 +82,13 @@ function MenuItem({ badge = 0, disabled = false, icon: Icon, isLoading = false, 
       disabled={disabled || isLoading}
       onClick={onClick}
       className={`flex min-h-[48px] w-full items-center gap-4 px-5 text-left text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:min-h-[44px] md:text-sm ${
-        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#15172F] hover:bg-[#EEF0F7]'
+        tone === 'danger' ? 'text-[#c5221f] hover:bg-[#fce8e6]' : 'text-[#080B1A] hover:bg-[#EEF0F7]'
       }`}
     >
       {isLoading ? <InlineSpinner size="xs" /> : <Icon className="h-5 w-5 shrink-0 text-[#5A5F7D]" />}
       <span className="flex-1">{label}</span>
       {badge > 0 ? (
-        <span className="rounded-full bg-[#5B4BF5] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
+        <span className="rounded-full bg-[#4F6BFF] px-2 py-0.5 text-xs font-bold text-white">{badge}</span>
       ) : null}
     </button>
   );
@@ -201,7 +201,7 @@ function MeetingControlBar({
   );
 
   return (
-    <footer className="relative z-30 shrink-0 bg-[#15172F] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
+    <footer className="relative z-30 shrink-0 bg-[#080B1A] px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 md:px-4 md:pb-4">
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr] items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
         {/* Left: time | room code (tablet/desktop) */}
         <div className="hidden min-w-0 items-center gap-3 text-[15px] text-white md:flex">
@@ -275,7 +275,7 @@ function MeetingControlBar({
                 >
                   <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#D9DCEA] md:hidden" />
                   <div className="flex items-center justify-between px-5 pb-2 md:hidden">
-                    <p className="text-base font-medium text-[#15172F]">Meeting options</p>
+                    <p className="text-base font-medium text-[#080B1A]">Meeting options</p>
                     <button
                       type="button"
                       onClick={() => setIsMenuOpen(false)}
@@ -388,7 +388,7 @@ function MeetingControlBar({
                   <div className="px-5 pb-2 pt-3 md:hidden">
                     <p className="flex items-center gap-2 text-sm text-[#5A5F7D]">
                       <Copy className="h-4 w-4" />
-                      Meeting code: <span className="font-medium text-[#15172F]">{roomId}</span>
+                      Meeting code: <span className="font-medium text-[#080B1A]">{roomId}</span>
                     </p>
                   </div>
                 </div>
@@ -400,7 +400,7 @@ function MeetingControlBar({
             type="button"
             onClick={onLeaveMeeting}
             aria-label="Leave call"
-            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#E5484D] text-white transition-colors hover:bg-[#CF3A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] md:h-11 md:w-14 lg:h-12 lg:w-16"
+            className="inline-flex h-12 w-16 items-center justify-center rounded-full bg-[#E5484D] text-white transition-colors hover:bg-[#CF3A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-14 lg:h-12 lg:w-16"
             title="Leave call"
           >
             <PhoneOff className="h-5 w-5" />

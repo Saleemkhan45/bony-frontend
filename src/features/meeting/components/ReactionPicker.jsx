@@ -46,8 +46,8 @@ function ReactionPicker({ onSendReaction }) {
         onClick={() => setIsOpen((open) => !open)}
         aria-label="Send a reaction"
         aria-expanded={isOpen}
-        className={`inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b80ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15172F] md:h-11 md:w-11 lg:h-12 lg:w-12 ${
-          isOpen ? 'bg-[#c9c3ff] text-[#1b1464]' : 'bg-[#262A4D] text-white hover:bg-[#30355C]'
+        className={`inline-flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B1A] md:h-11 md:w-11 lg:h-12 lg:w-12 ${
+          isOpen ? 'bg-[#B8C5FF] text-[#1b1464]' : 'bg-[#151B36] text-white hover:bg-[#1F2647]'
         }`}
       >
         <SmilePlus className="h-5 w-5" />

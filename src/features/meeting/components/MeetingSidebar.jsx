@@ -30,13 +30,13 @@ function TabButton({ active, badgeCount = 0, label, onClick }) {
       onClick={onClick}
       className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
         active
-          ? 'border-transparent bg-[#E2DEFF] text-[#3b2fc9]'
-          : 'border-[#D9DCEA] text-[#262A4D] hover:bg-[#EEF0F7]'
+          ? 'border-transparent bg-[#DCE3FF] text-[#2F45C9]'
+          : 'border-[#D9DCEA] text-[#151B36] hover:bg-[#EEF0F7]'
       }`}
     >
       {label}
       {badgeCount > 0 ? (
-        <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#5B4BF5] px-1 text-[10px] font-bold leading-[18px] text-white">
+        <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#4F6BFF] px-1 text-[10px] font-bold leading-[18px] text-white">
           {badgeCount}
         </span>
       ) : null}
@@ -108,7 +108,7 @@ function SidebarCard({
   const isActivePanelLoading = Boolean(resolvedPanelLoadingByTab[activeTab]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white text-[#15172F] md:rounded-2xl">
+    <div className="flex h-full min-h-0 flex-col bg-white text-[#080B1A] md:rounded-2xl">
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(env(safe-area-inset-top),14px)] md:px-5 md:pt-4">
         <h2 className="truncate text-lg font-medium md:text-[18px]">{TAB_TITLES[activeTab] ?? 'Meeting'}</h2>
         <button

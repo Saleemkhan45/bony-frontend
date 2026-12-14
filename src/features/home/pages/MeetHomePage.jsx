@@ -1,97 +1,32 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Link2, Moon, Sun, Video, X } from 'lucide-react';
-import SiteLayout from '@/shared/layout/SiteLayout';
+import { Copy, X } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { SiteFooter } from '@/shared/layout/SiteLayout';
+import { prefersReducedMotion } from '@/shared/motion/scroll';
 import { rememberCreatedMeeting } from '@/shared/utils/meetingVisits';
 import { buildMeetingPrejoinPath, extractRoomIdFromInput } from '@/shared/utils/roomId';
-import { useScrollProgress } from '@/shared/motion/scroll';
-import CallGlobe from '../components/CallGlobe';
-import CallScene3D from '../components/CallScene3D';
-import FeatureRail from '../components/FeatureRail';
-import FinaleSection from '../components/FinaleSection';
-import ScrollFillText from '../components/ScrollFillText';
-import { useWorldClockRows } from '../components/worldTime';
+import CinematicExperience from '../cinematic/CinematicExperience';
+import CineNav from '../cinematic/CineNav';
+import {
+  AiSection,
+  FaqSection,
+  FeaturesSection,
+  FinalCta,
+  PricingSection,
+  ProductPreview,
+  SecuritySection,
+  UseCasesSection,
+} from '../cinematic/HomeSections';
 
-const Globe3D = lazy(() => import('../components/Globe3D'));
-
-function supportsWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
-  } catch {
-    return false;
-  }
-}
-
-const HEADLINE = 'Meet anyone, in any time zone.';
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 const MEETING_ID_PATTERN = /^[A-F0-9]{8}$/;
 
-
-
 function buildInviteLink(roomId) {
   return typeof window === 'undefined' ? '' : `${window.location.origin}${buildMeetingPrejoinPath(roomId)}`;
-}
-
-function WorldPanel({ progressRef }) {
-  const rows = useWorldClockRows();
-  const [canUseWebGL] = useState(supportsWebGL);
-
-  return (
-    <section
-      aria-label="Current time around the world"
-      className="relative overflow-hidden rounded-[32px] bg-midnight text-white shadow-[0_40px_80px_-40px_rgba(21,23,47,0.75)] ring-1 ring-white/5 dark:bg-[#15183A]"
-    >
-      <div className="relative mx-auto aspect-square w-full max-w-[440px] px-4 pt-2 motion-safe:animate-[fadeIn_900ms_ease-out_200ms_both]">
-        {canUseWebGL ? (
-          <Suspense fallback={<CallGlobe cities={rows} className="h-full w-full" />}>
-            <Globe3D cities={rows} progressRef={progressRef} className="h-full w-full" />
-          </Suspense>
-        ) : (
-          <CallGlobe cities={rows} className="h-full w-full" />
-        )}
-      </div>
-
-      <div className="relative -mt-10 px-5 pb-5 sm:px-7 sm:pb-6">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">Right now, around the world</h2>
-          <span className="flex items-center gap-1.5 text-xs text-white/60">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-daylight motion-reduce:animate-none" aria-hidden="true" />
-            Live
-          </span>
-        </div>
-
-        <ul className="mt-3 grid grid-cols-1 gap-x-6 min-[480px]:grid-cols-2">
-          {rows.map((row) => (
-            <li key={row.timeZone} className="flex items-center gap-3 border-t border-white/10 py-2.5">
-              <span
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                  row.isDay ? 'bg-daylight/15 text-daylight' : 'bg-white/[0.08] text-[#B9B4FF]'
-                }`}
-                aria-hidden="true"
-              >
-                {row.isDay ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-medium">{row.city}</p>
-                <p className={`truncate text-[12px] ${row.isYou ? 'text-daylight' : 'text-white/55'}`}>
-                  {row.difference}
-                  {!row.isYou && row.isWorkingHours ? ', at work' : ''}
-                </p>
-              </div>
-              <p
-                className={`font-display text-[22px] font-semibold tabular-nums tracking-[-0.03em] ${
-                  row.isDay ? 'text-white' : 'text-white/70'
-                }`}
-              >
-                {row.time}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
 }
 
 function JoinByCodeForm({ onJoin }) {
@@ -112,7 +47,7 @@ function JoinByCodeForm({ onJoin }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-7 max-w-[30rem]">
+    <form onSubmit={handleSubmit} className="w-full">
       <label htmlFor="join-code" className="text-sm font-medium text-[#2C3052] dark:text-[#D5D8EA]">
         Got a meeting code or link?
       </label>
@@ -190,7 +125,7 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
         }
       }}
     >
-      <div className="w-full max-w-[460px] animate-[riseIn_240ms_cubic-bezier(.2,.8,.3,1)] rounded-t-[28px] bg-white p-6 shadow-[0_30px_60px_-20px_rgba(21,23,47,0.45)] dark:bg-[#1B1E3A] sm:rounded-[28px] sm:p-7">
+      <div className="w-full max-w-[460px] animate-[riseIn_240ms_cubic-bezier(.2,.8,.3,1)] rounded-t-[28px] bg-white p-6 shadow-[0_30px_60px_-20px_rgba(8,11,26,0.45)] dark:bg-[#0F1430] sm:rounded-[28px] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <h2 id="meeting-link-title" className="font-display text-2xl font-semibold tracking-[-0.02em] text-midnight dark:text-white">
             Your meeting link is ready
@@ -207,7 +142,7 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
         <p className="mt-2 text-[15px] leading-6 text-[#5A5F7D] dark:text-[#A9AECB]">
           Send it to the people you&apos;re meeting. Anyone with the link can ask to join, now or later. You can
           find it again in{' '}
-          <Link to="/meetings" className="font-semibold text-violet underline-offset-2 hover:underline dark:text-[#A9A0FA]">
+          <Link to="/meetings" className="font-semibold text-violet underline-offset-2 hover:underline dark:text-[#8FA2FF]">
             My meetings
           </Link>
           .
@@ -217,7 +152,7 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-midnight shadow-[0_1px_2px_rgba(21,23,47,0.12)] transition-transform hover:bg-[#F7F8FC] active:scale-95 dark:bg-[#2A2E55] dark:text-white dark:hover:bg-[#33386A]"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-midnight shadow-[0_1px_2px_rgba(8,11,26,0.12)] transition-transform hover:bg-[#F7F8FC] active:scale-95 dark:bg-[#1A2142] dark:text-white dark:hover:bg-[#232B55]"
           >
             <Copy className="h-4 w-4" />
             {copied ? 'Copied' : 'Copy'}
@@ -247,16 +182,12 @@ function MeetingLinkDialog({ roomId, onClose, onJoinNow }) {
 function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
   const [laterRoomId, setLaterRoomId] = useState('');
   const [pendingAction, setPendingAction] = useState('');
-  const heroProgressRef = useRef(0);
-  const heroRef = useScrollProgress({
-    mode: 'exit',
-    reducedValue: 0,
-    onProgress: (progress) => {
-      heroProgressRef.current = progress;
-    },
-  });
+  const rootRef = useRef(null);
 
   async function runCreate(action) {
+    if (pendingAction) {
+      return;
+    }
     setPendingAction(action);
     const roomId = await onCreateRoom();
     setPendingAction('');
@@ -273,91 +204,92 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
     }
   }
 
+  // Section reveals and smooth in-page navigation.
+  useEffect(() => {
+    const root = rootRef.current;
+    const reduced = prefersReducedMotion();
+
+    const ctx = gsap.context(() => {
+      if (reduced) {
+        return;
+      }
+      gsap.utils.toArray('[data-reveal]').forEach((element) => {
+        const siblings = element.parentElement ? [...element.parentElement.children] : [];
+        const index = Math.max(0, siblings.indexOf(element));
+        gsap.from(element, {
+          y: 56,
+          opacity: 0,
+          rotateX: 8,
+          transformPerspective: 900,
+          duration: 1.1,
+          delay: (index % 4) * 0.08,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+        });
+      });
+    }, root);
+
+    function handleClick(event) {
+      const anchor = event.target.closest?.('a[href^="#"]');
+      if (!anchor) {
+        return;
+      }
+      const target = document.querySelector(anchor.getAttribute('href'));
+      if (!target) {
+        return;
+      }
+      event.preventDefault();
+      const distance = Math.abs(target.getBoundingClientRect().top);
+      gsap.to(window, {
+        scrollTo: { y: target, autoKill: true },
+        duration: reduced ? 0 : Math.min(2.2, 0.6 + distance / 4000),
+        ease: 'power3.inOut',
+      });
+    }
+    root.addEventListener('click', handleClick);
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    window.addEventListener('load', refresh);
+
+    return () => {
+      ctx.revert();
+      root.removeEventListener('click', handleClick);
+      window.removeEventListener('load', refresh);
+    };
+  }, []);
+
+  const isStarting = isStartingMeeting || pendingAction === 'now';
+  const startNow = () => runCreate('now');
+
   return (
-    <SiteLayout>
-      <section
-        ref={heroRef}
-        className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24 lg:pt-10"
-        style={{ '--p': 0 }}
-      >
-        <div
-          style={{
-            transform: 'translate3d(0, calc(var(--p) * -90px), 0)',
-            opacity: 'calc(1 - var(--p) * 0.9)',
-          }}
-        >
-          <h1 className="max-w-[13ch] font-display text-[44px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[64px] lg:text-[76px]">
-            <span className="sr-only">{HEADLINE}</span>
-            <span aria-hidden="true">
-              {HEADLINE.split(' ').map((word, index) => (
-                <span
-                  key={`${word}-${index}`}
-                  className="inline-block origin-bottom motion-safe:animate-[word-flip_900ms_cubic-bezier(.2,.8,.2,1)_both]"
-                  style={{ animationDelay: `${80 + index * 90}ms` }}
-                >
-                  {word}
-                  {'\u00A0'}
-                </span>
-              ))}
-            </span>
-          </h1>
-          <div className="motion-safe:animate-[riseIn_800ms_cubic-bezier(.2,.8,.3,1)_650ms_both]">
-            <p className="mt-6 max-w-[34rem] text-lg leading-8 text-[#4A4F6E] dark:text-[#B4B8D4]">
-              Start a video call in your browser and send the link. Clients and teammates join from their phone or
-              laptop, wherever they are.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                disabled={isStartingMeeting}
-                onClick={() => runCreate('now')}
-                className="group inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-violet px-7 text-base font-semibold text-white shadow-[0_14px_30px_-14px_rgba(91,75,245,0.8)] transition-[background-color,transform,box-shadow] hover:-translate-y-0.5 hover:bg-violet-deep hover:shadow-[0_20px_36px_-14px_rgba(91,75,245,0.85)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus-visible:ring-offset-ink"
-              >
-                {pendingAction === 'now' ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                ) : (
-                  <Video className="h-5 w-5 transition-transform group-hover:scale-110" />
-                )}
-                Start a meeting
-              </button>
-              <button
-                type="button"
-                disabled={isStartingMeeting}
-                onClick={() => runCreate('later')}
-                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl border border-[#D9DCEA] bg-white px-6 text-base font-semibold text-midnight transition-[border-color,transform] hover:border-[#C4C8DC] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/25 dark:focus-visible:ring-offset-ink"
-              >
-                {pendingAction === 'later' ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-violet/30 border-t-violet" />
-                ) : (
-                  <Link2 className="h-5 w-5 text-violet dark:text-[#A9A0FA]" />
-                )}
-                Get a link for later
-              </button>
-            </div>
-
-            <JoinByCodeForm onJoin={onJoinRoom} />
-          </div>
+    <div ref={rootRef} className="dark relative min-h-[100dvh] overflow-x-clip bg-void font-sans text-white selection:bg-daylight/30">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-midnight">
+        Skip to content
+      </a>
+      <CineNav onStart={startNow} isStarting={isStarting} />
+      <main id="main">
+        <CinematicExperience onStart={startNow} isStarting={isStarting} />
+        <div className="relative z-10 bg-void">
+          <div className="pointer-events-none absolute inset-x-0 -top-40 h-40 bg-gradient-to-b from-transparent to-void" aria-hidden="true" />
+          <FeaturesSection />
+          <ProductPreview onStart={startNow} />
+          <AiSection />
+          <SecuritySection />
+          <PricingSection onStart={startNow} />
+          <UseCasesSection />
+          <FaqSection />
+          <FinalCta
+            onStart={startNow}
+            onLater={() => runCreate('later')}
+            isStarting={isStarting || pendingAction === 'later'}
+            joinForm={<JoinByCodeForm onJoin={onJoinRoom} />}
+          />
         </div>
-
-        <div className="[perspective:1400px] motion-safe:animate-[riseIn_1000ms_cubic-bezier(.2,.8,.3,1)_300ms_both]">
-          <div
-            style={{
-              transform: 'rotateX(calc(var(--p) * 22deg)) scale(calc(1 - var(--p) * 0.08)) translate3d(0, calc(var(--p) * 60px), 0)',
-              transformOrigin: '50% 0%',
-            }}
-          >
-            <WorldPanel progressRef={heroProgressRef} />
-          </div>
-        </div>
-      </section>
-
-      <CallScene3D />
-
-      <ScrollFillText text="No downloads. No sign-ups. No time limits. Just a link that works anywhere in the world." />
-
-      <FeatureRail />
-
-      <FinaleSection onStart={() => runCreate('now')} isStarting={isStartingMeeting} />
+      </main>
+      <div className="relative z-10 border-t border-white/[0.06]">
+        <SiteFooter />
+      </div>
 
       {laterRoomId ? (
         <MeetingLinkDialog
@@ -370,7 +302,7 @@ function MeetHomePage({ isStartingMeeting = false, onCreateRoom, onJoinRoom }) {
           }}
         />
       ) : null}
-    </SiteLayout>
+    </div>
   );
 }
 

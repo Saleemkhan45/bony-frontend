@@ -17,7 +17,7 @@ function DeviceSelectorRow({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled || !hasOptions}
-        className="w-full rounded-[22px] border border-[var(--meeting-border)] bg-white dark:bg-[#1B1E3A] px-4 py-3 text-sm font-medium text-[var(--meeting-text)] outline-none transition focus:border-[#8c81ff] focus:ring-4 focus:ring-[#8c81ff]/12 disabled:cursor-not-allowed disabled:bg-[#f4f6fd] disabled:text-[#98a0b7]"
+        className="w-full rounded-[22px] border border-[var(--meeting-border)] bg-white dark:bg-[#0F1430] px-4 py-3 text-sm font-medium text-[var(--meeting-text)] outline-none transition focus:border-[#8c81ff] focus:ring-4 focus:ring-[#8c81ff]/12 disabled:cursor-not-allowed disabled:bg-[#f4f6fd] disabled:text-[#98a0b7]"
       >
         <option value="">
           {hasOptions ? `Use default ${label.toLowerCase()}` : `No ${label.toLowerCase()} found`}

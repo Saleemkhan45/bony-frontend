@@ -139,7 +139,7 @@ function DraggablePip({ children }) {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
-      className={`absolute z-10 aspect-[3/4] w-[96px] cursor-grab touch-none select-none overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B43B] active:cursor-grabbing min-[400px]:w-[112px] sm:aspect-video sm:w-[220px] lg:w-[260px] ${
+      className={`absolute z-10 aspect-[3/4] w-[96px] cursor-grab touch-none select-none overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6F0] active:cursor-grabbing min-[400px]:w-[112px] sm:aspect-video sm:w-[220px] lg:w-[260px] ${
         PIP_CORNER_CLASSES[corner]
       } ${dragOffset ? '' : 'transition-[top,right,bottom,left,transform] duration-300 ease-out motion-reduce:transition-none'}`}
       style={dragOffset ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}

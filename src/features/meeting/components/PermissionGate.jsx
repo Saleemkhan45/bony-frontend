@@ -4,7 +4,7 @@ function PermissionGate({ description, title, tone = 'warning' }) {
   const toneClassName =
     tone === 'error'
       ? 'border-[#ffd6e0] bg-[#fff2f6] text-[#c94a70] dark:border-[#FF8A8E]/25 dark:bg-[#3A1828] dark:text-[#FFB3C2]'
-      : 'border-[#ffd9c5] bg-[#fff6ed] text-[#b76a17] dark:border-[#F5B43B]/25 dark:bg-[#33270F] dark:text-[#F7C873]';
+      : 'border-[#ffd9c5] bg-[#fff6ed] text-[#b76a17] dark:border-[#2EE6F0]/25 dark:bg-[#33270F] dark:text-[#F7C873]';
 
   return (
     <div className={`rounded-[28px] border px-4 py-4 shadow-[0_14px_36px_rgba(20,36,89,0.08)] ${toneClassName}`}>

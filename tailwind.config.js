@@ -5,19 +5,23 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Bricolage Grotesque"', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        cine: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
       },
       colors: {
         ink: '#18214d',
         accent: '#695cfb',
         mist: '#f8f7ff',
-        ink: '#0E1024',
-        midnight: '#15172F',
-        dusk: '#262A4D',
-        haze: '#EEF0F7',
-        violet: { DEFAULT: '#5B4BF5', deep: '#4A3AE8', soft: '#ECE9FF' },
-        daylight: '#F5B43B',
+        ink: '#04050D',
+        void: '#03040B',
+        midnight: '#080B1A',
+        dusk: '#151B36',
+        haze: '#EEF1F8',
+        violet: { DEFAULT: '#4F6BFF', deep: '#3B55E6', soft: '#E6EBFF' },
+        electric: '#4F6BFF',
+        aurora: '#8B5CF6',
+        daylight: '#2EE6F0',
       },
       keyframes: {
         fadeIn: {
